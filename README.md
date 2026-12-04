@@ -6,6 +6,8 @@ Convierte el pronóstico global del clima (GFS, ~27 km) en mapas de alta resoluc
 
 > **Lleva tu modelo más allá de la métrica.**
 
+**Estado del equipo al 4 de diciembre de 2026.** El notebook de entrega usa una CNN residual compacta de 54 132 parámetros y ya generó un checkpoint y un `submission.csv` locales. La compacta superó a la CNN oficial adaptada en los dos bloques de desarrollo. En la reserva de junio, la oficial obtuvo 0,33693 y la compacta 0,32682. El producto es un prototipo de mapas de heladas con opción de cargar el mismo checkpoint. [Estado y entregables](docs/PROJECT_STATUS.md) · [Historial de experimentos](docs/DECISION_LOG.md) · [Reporte del producto](REPORTE_PRODUCTO.md)
+
 Este repositorio es la **plantilla de tu equipo**: tiene la estructura, el starter del modelo y un ejemplo de producto que ya corre. Las reglas completas están en las **bases** y el detalle de cómo participar, en la **Guía del participante**. Si hay una contradicción, prevalecen las bases.
 
 ## 0. Crea el repositorio de tu equipo
@@ -66,6 +68,29 @@ El starter carga la data de `data/`, valida con la métrica oficial, entrena una
 
 Úsalo como punto de partida: tu versión final debe quedar en `train/` como un **notebook reproducible** que, corrido de principio a fin solo con la data oficial, entrene tu modelo y genere el `submission.csv` de tu submission final.
 
+### CNN del equipo
+
+El notebook `train/submission_notebook.ipynb` usa los mismos módulos de PyTorch que el producto. Desde la raíz del repositorio también se puede ejecutar la comparación y las pruebas con Python 3.10 o posterior.
+
+```bash
+python -m unittest -v train.test_cnn
+python -m train.cnn --base corrected --output runs/cnn-corregida
+python -m train.cnn --base clim --width 64 --starter-init --output runs/cnn-oficial
+```
+
+Cada corrida guarda un checkpoint y un `results.json` con la configuración, las versiones y las horas de ajuste. Las fases de desarrollo y reserva registran el score y el error por variable. Cada ejecución requiere un directorio nuevo. Los pesos y el CSV de entrega se generan en la fase `final` con la configuración fijada en desarrollo. El [plan experimental](docs/EXPERIMENTAL_PLAN.md) detalla los cortes temporales.
+
+Para usar los pesos del equipo en el ejemplo de producto, pasa `--pesos` con la ruta a `model.pt` y opcionalmente `--dispositivo cuda`. El mismo checkpoint contiene la climatología y las constantes del remapeo.
+
+```bash
+python -m train.cnn --phase final --epochs 18 --schedule-epochs 25 --output runs/entrega
+python -m app.ejemplo_producto --pesos runs/entrega/model.pt
+```
+
+El primer comando reproduce la configuración del notebook en un directorio de salida nuevo. El segundo requiere `data/static.npz` y un pronóstico de Open-Meteo disponible o en caché.
+
+La variante experimental `--architecture spatial_ridge` combina una regresión multivariable por celda con la CNN compacta. [Diseño, resultados y reproducción](proposals/spatial_ridge/README.md)
+
 ## 3. Construye tu producto (`app/`)
 
 Tu producto usa **el mismo modelo** con el que compites en Kaggle, alimentado con el pronóstico GFS de Open-Meteo. Alrededor puedes agregar lo que quieras: LLMs, traducción, alertas, otras fuentes de datos.
@@ -88,7 +113,7 @@ Prueba el ejemplo de punta a punta (necesita `data/static.npz`):
 python app/ejemplo_producto.py
 ```
 
-Genera `app/salidas/alerta_heladas.png`. Luego reemplaza la función `predecir()` por tu modelo, cargando los pesos de `models/`, y construye tu producto sobre esa base (o reemplázalo por completo).
+El ejemplo guarda `app/salidas/alerta_heladas.png`. El comando anterior usa el cálculo de la plantilla. Para generar el mapa con la CNN del equipo, indica la ruta de su checkpoint con `--pesos` como en la sección de entrenamiento.
 
 **Usa caché.** Cada descarga de la grilla completa cuenta como ~221 llamadas al plan gratis de Open-Meteo (5,000 por hora). Guarda el resultado y refréscalo cada 1 a 6 horas; no descargues en cada consulta del usuario.
 

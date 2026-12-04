@@ -27,7 +27,10 @@ from datetime import datetime, timedelta
 
 import numpy as np
 
-from gfs_forecast import LATS as GFS_LATS, LONS as GFS_LONS, get_gfs_forecast, make_windows
+if __package__:
+    from .gfs_forecast import LATS as GFS_LATS, LONS as GFS_LONS, get_gfs_forecast, make_windows
+else:
+    from gfs_forecast import LATS as GFS_LATS, LONS as GFS_LONS, get_gfs_forecast, make_windows
 
 VARS = ["RH", "T", "U", "V"]
 APP = Path(__file__).resolve().parent          # carpeta app/
@@ -58,6 +61,19 @@ def predecir(Xw, static):
     dem_suave = _suavizar(dem, k=9)                       # relieve "visto" a baja resolución
     Y[..., 1] -= 0.0065 * (dem - dem_suave)               # T baja ~6.5 °C por km extra de altura
     return Y
+
+
+def predecir_cnn(Xw, times, checkpoint, device="cpu"):
+    if not __package__:
+        # Permite ejecutar el ejemplo como script desde cualquier directorio.
+        import sys
+        sys.path.insert(0, str(RAIZ))
+    from app.downscaling import load_model, predict_windows
+
+    model = load_model(checkpoint, device)
+    if Xw.ndim == 4:
+        Xw, times = make_windows(Xw, times, k=model.window_size)
+    return predict_windows(model, Xw, times)
 
 
 # ---------------------------------------------------------------------------
@@ -128,6 +144,8 @@ def main():
     ap = argparse.ArgumentParser(description="Ejemplo de producto: alerta de heladas")
     ap.add_argument("--static", default=str(RAIZ / "data" / "static.npz"), help="ruta a static.npz (de Kaggle)")
     ap.add_argument("--horas", type=int, default=24, help="horas de pronóstico hacia adelante")
+    ap.add_argument("--pesos", type=Path, help="checkpoint CNN generado por train.cnn")
+    ap.add_argument("--dispositivo", default="cpu", help="dispositivo de inferencia, p. ej. cpu o cuda")
     ap.add_argument("--desde", help="fecha pasada YYYY-MM-DD (opcional)")
     ap.add_argument("--hasta", help="fecha pasada YYYY-MM-DD (opcional)")
     a = ap.parse_args()
@@ -139,8 +157,11 @@ def main():
         X, times = get_gfs_forecast(start_date=a.desde, end_date=a.hasta or a.desde)
     else:
         X, times = get_gfs_forecast(forecast_hours=a.horas, cache_path=str(APP / "gfs_cache.npz"))
-    Xw, times = make_windows(X, times)
-    Y = predecir(Xw, static)
+    if a.pesos:
+        Y = predecir_cnn(X, times, a.pesos, a.dispositivo)
+    else:
+        Xw, times = make_windows(X, times)
+        Y = predecir(Xw, static)
     assert Y.shape[1:] == (70, 35, 4), f"predecir() debe devolver (N, 70, 35, 4), devolvió {Y.shape}"
 
     tmin, hora_min, helada = alerta_heladas(Y, times)

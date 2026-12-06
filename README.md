@@ -1,4 +1,4 @@
-# Hackathon IA PUCP 2026 · Repositorio base
+# Mapas de heladas en la Cordillera Blanca · Hackathon IA PUCP 2026
 
 **DSC PUCP × Grupo de Inteligencia Artificial PUCP (IA-PUCP)**
 
@@ -6,7 +6,11 @@ Convierte el pronóstico global del clima (GFS, ~27 km) en mapas de alta resoluc
 
 > **Lleva tu modelo más allá de la métrica.**
 
-**Estado del equipo al 4 de diciembre de 2026.** El notebook de entrega usa una CNN residual compacta de 54 132 parámetros y ya generó un checkpoint y un `submission.csv` locales. La compacta superó a la CNN oficial adaptada en los dos bloques de desarrollo. En la reserva de junio, la oficial obtuvo 0,33693 y la compacta 0,32682. El producto es un prototipo de mapas de heladas con opción de cargar el mismo checkpoint. [Estado y entregables](docs/PROJECT_STATUS.md) · [Historial de experimentos](docs/DECISION_LOG.md) · [Reporte del producto](REPORTE_PRODUCTO.md)
+El prototipo genera mapas de temperatura mínima prevista y zonas con posible helada para ayudar a productores agrícolas a priorizar verificaciones locales. [Reporte del producto](REPORTE_PRODUCTO.md)
+
+**Integrantes y video pitch.** Pendientes de completar por el equipo.
+
+**Estado al 6 de diciembre de 2026.** La CNN compacta sigue siendo el modelo predeterminado del notebook. El candidato multisemilla combina seis CNN y una regresión ridge de 48 componentes principales (PCA48). Obtuvo **0,41973** en desarrollo del 1 al 15 de junio y **0,35797** en la reserva histórica del 16 al 30 de junio, frente a **0,41468** y **0,35877** del ensamble de semilla 0. Son scores locales. La elección del checkpoint definitivo, la admisibilidad del ensamble y el score en Kaggle están pendientes. [Estado y entregables](docs/PROJECT_STATUS.md) · [Historial de experimentos](docs/DECISION_LOG.md)
 
 Este repositorio es la **plantilla de tu equipo**: tiene la estructura, el starter del modelo y un ejemplo de producto que ya corre. Las reglas completas están en las **bases** y el detalle de cómo participar, en la **Guía del participante**. Si hay una contradicción, prevalecen las bases.
 
@@ -20,12 +24,15 @@ Este repositorio es la **plantilla de tu equipo**: tiene la estructura, el start
 ## Estructura
 
 ```text
-├── README.md               ← esta guía (reemplázala por la de tu producto al final)
-├── REPORTE_PRODUCTO.md     ← reporte que completa tu equipo
+├── README.md               ← estado e instrucciones de reproducción
+├── REPORTE_PRODUCTO.md     ← alcance, resultados y limitaciones de la demo
 ├── requirements.txt
 ├── data/                   ← aquí bajas la data de Kaggle (no se sube a GitHub)
 ├── train/
-│   └── starter_notebook.ipynb   ← de la data oficial al submission.csv (score ≈ 0.40)
+│   ├── starter_notebook.ipynb   ← referencia de la plantilla
+│   └── submission_notebook.ipynb ← entrenamiento y exportación del equipo
+├── docs/                   ← estado, protocolo, resultados e investigación
+├── proposals/              ← implementaciones y comparadores experimentales
 ├── models/                 ← pesos de tu modelo final
 └── app/                    ← tu producto
     ├── gfs_forecast.py     ← descarga el pronóstico GFS en el formato de tu modelo
@@ -90,6 +97,17 @@ python -m app.ejemplo_producto --pesos runs/entrega/model.pt
 El primer comando reproduce la configuración del notebook en un directorio de salida nuevo. El segundo requiere `data/static.npz` y un pronóstico de Open-Meteo disponible o en caché.
 
 La variante experimental `--architecture spatial_ridge` combina una regresión multivariable por celda con la CNN compacta. [Diseño, resultados y reproducción](proposals/spatial_ridge/README.md)
+
+### Candidato multisemilla
+
+Para reproducirlo con la data oficial, selecciona `final_multisemilla` en la celda de configuración del notebook o ejecuta estos comandos desde la raíz. Usa un directorio de salida nuevo. El entrenamiento genera `model.pt`, `submission.csv` y `results.json`. La opción `--device cpu` permite entrenar sin CUDA.
+
+```bash
+python -m proposals.weather_embedding.final --device cuda --average-seeds --output runs/entrega-multisemilla
+python -m app.ejemplo_producto --pesos runs/entrega-multisemilla/model.pt --dispositivo cuda
+```
+
+Distribuye el checkpoint de la misma corrida que generó el CSV elegido para que el producto reproduzca sus valores. [Notebook](train/submission_notebook.ipynb) · [Comparación por bloque](proposals/seed_ensemble/README.md) · [Huellas de los artefactos locales](models/README.md)
 
 ## 3. Construye tu producto (`app/`)
 

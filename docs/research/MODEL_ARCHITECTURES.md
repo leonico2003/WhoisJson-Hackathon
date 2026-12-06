@@ -128,7 +128,7 @@ El umbral evita puntuar dirección observada en calmas. El piso de $0,1\,\mathrm
 | Pérdida de viento con $\alpha=0,1$ | 0,38055 |
 | Pendientes y pérdida de viento | 0,37489 |
 
-La pérdida auxiliar sola mejoró dos semillas y empeoró una. Las pendientes solas redujeron el score en las tres. Se conservaron DEM y MSE normalizado en la candidata de entrega. [Protocolo factorial](../EXPERIMENTAL_PLAN.md#ablaciones-e06a-y-e07-en-la-cnn-compacta-corregida) · [Resultados de ejemplo](../../runs/dev-wind-s0/results.json)
+La pérdida auxiliar sola mejoró dos semillas y empeoró una. Las pendientes solas redujeron el score en las tres. Se conservaron DEM y MSE normalizado en la candidata de entrega. [Protocolo factorial](../EXPERIMENTAL_PLAN.md#ablaciones-e06a-y-e07-en-la-cnn-compacta-corregida) · Resultados de ejemplo (`runs/dev-wind-s0/results.json`)
 
 ## Objetivo de entrenamiento y criterio de evaluación
 

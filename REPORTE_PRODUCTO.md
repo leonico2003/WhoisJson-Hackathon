@@ -1,24 +1,24 @@
 # Reporte del producto · Mapas de heladas en la Cordillera Blanca
 
-> Estado al 4 de diciembre de 2026. Los datos del equipo y el enlace al pitch quedan pendientes.
+> Estado al 6 de diciembre de 2026. Los datos del equipo y el enlace al pitch quedan pendientes.
 
 - **Integrantes** · Pendiente de completar por el equipo.
-- **Producto** · Prototipo local. [Instrucciones](README.md#cnn-del-equipo)
+- **Producto** · Prototipo local. [Instrucciones](README.md#3-construye-tu-producto-app)
 - **Video pitch** · Pendiente de enlace.
 
 ---
 
 ## 1. ¿Qué modelo o arquitectura usaron?
 
-Usamos una CNN residual compacta con tres mapas horarios GFS, la hora UTC y el relieve. El modelo remapea por coordenadas y corrige una base de climatología horaria WRF más la anomalía GFS. Se entrenó con MSE normalizado y se validó en bloques cronológicos de mayo y junio, ajustando con fechas anteriores a cada bloque. [Protocolo y resultados](docs/PROJECT_STATUS.md#resultados-y-decisiones)
+La CNN residual compacta es el modelo predeterminado. Usa tres mapas horarios GFS, la hora UTC y el relieve para corregir una base de climatología horaria WRF más la anomalía GFS remapeada. La app también admite el candidato de seis CNN y una regresión ridge con 48 componentes principales. Cada familia de CNN se ajustó con tres semillas. Los ajustes usaron fechas anteriores al bloque evaluado. [Protocolo y resultados](docs/PROJECT_STATUS.md)
 
 | Indicador | Resultado |
 |---|---|
-| Arquitectura | CNN residual de una cabeza, ancho 32, salidas RH, T, U y V a ~3 km. |
-| Parámetros / tamaño de los pesos | 54 132 parámetros. El checkpoint local ocupa 1 277 176 bytes e incluye constantes de inferencia. |
+| Arquitectura | CNN residual de una cabeza y ancho 32. El candidato promedia tres compactas, tres CNN oficiales adaptadas y una regresión ridge. Ambos producen RH, T, U y V a ~3 km. |
+| Parámetros / tamaño de los pesos | Compacta de 54 132 parámetros y checkpoint de 1 277 176 bytes. El checkpoint multisemilla ocupa 11 835 347 bytes. Los archivos incluyen constantes de inferencia. |
 | Score en el leaderboard público | Pendiente de registro. |
-| Score en validación local | Media de 0,31478 en desarrollo de mayo y 0,37913 en desarrollo de junio, con tres semillas. Reserva de junio 0,32682 para la compacta y 0,33693 para la CNN oficial adaptada. |
-| Tiempo de inferencia de 24 horas | Mediana de 1,78 ms en RTX 4070 Laptop, 20 repeticiones con el modelo cargado y calentado y un lote preparado de 24 ventanas. Descarga, preparación de ventanas y renderizado quedan fuera de esa medición. |
+| Score en validación local | Multisemilla de 0,41973 en el 1–15 de junio y 0,35797 en la reserva histórica. El ensamble de semilla 0 obtuvo 0,41468 y 0,35877, respectivamente. La compacta obtuvo 0,37913 en el primer bloque (media de tres semillas) y 0,32682 en la reserva (semilla 0). |
+| Tiempo de inferencia de 24 horas | Medianas de 8,09 ms para el multisemilla y 2,93 ms para el ensamble de semilla 0 en RTX 4070 Laptop, con cinco calentamientos y 30 mediciones. La compacta obtuvo 1,78 ms en una medición anterior de 20 repeticiones. Todos los tiempos corresponden a pesos cargados y ventanas preparadas. |
 
 ## 2. ¿Para quién es y qué problema le resuelve?
 
@@ -38,4 +38,4 @@ La aplicación obtiene GFS de Open-Meteo y puede reutilizar su caché. Con `--pe
 
 ## 6. Limitaciones y próximos pasos
 
-La ventaja de la compacta en desarrollo se invirtió en la reserva de junio. El score compara contra simulaciones WRF y la utilidad de las alertas requiere validación con observaciones locales. En esta revisión se comprobó la inferencia desde el checkpoint y el cálculo de zonas bajo 0 °C con entradas locales. Quedan pendientes la prueba con descarga real, la generación del PNG en un entorno con Matplotlib, la distribución de los pesos y el cierre de la demo. [Estado de entrega](docs/PROJECT_STATUS.md#reproducción-y-entrega)
+El candidato multisemilla mejoró al ensamble de semilla 0 en tres de cuatro bloques locales. El control de semilla 0 obtuvo el mejor score de ambos en la reserva histórica. El score mide concordancia con simulaciones WRF y la utilidad de las alertas requiere validación con observaciones locales. La app reprodujo las 646 800 filas de cada corrida multisemilla usando su checkpoint respectivo y el cálculo de zonas bajo 0 °C se comprobó con entradas locales. Quedan pendientes la descarga real, la generación del PNG con Matplotlib, la elección y distribución de los pesos y el cierre de la demo. [Estado de entrega](docs/PROJECT_STATUS.md#reproducción-y-entrega)

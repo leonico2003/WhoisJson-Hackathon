@@ -60,7 +60,7 @@ La pregunta ampliada es qué modelos estadísticos, transformaciones físicas y 
 | Q21 | high resolution hourly temperature mountains generalized additive model hourly lapse rates generalized additive models complex terrain cold air pooling original temperature mapping | 21 | — |
 | Q22 | Andes Peru statistical downscaling analogues analog method temperature precipitation Peruvian Andes "analog" Peru statistical downscaling Peruvian Altiplano | 18 | 58 |
 
-**Lectura del registro.** De las 421 apariciones, 41 originaron fichas nuevas y 62 coincidieron por título o URL con una ficha. Se identificaron 20 entradas de enciclopedia y 17 noticias. Las otras 281 quedaron sin ficha vinculada. Esta última cifra reúne resultados sin extracción individual y posibles versiones adicionales. Una URL repetida exacta se identifica en una columna independiente de esas decisiones. Los conteos describen las respuestas visibles del buscador, cuyo orden puede cambiar. El motor no entregó un total universal de publicaciones elegibles.
+**Lectura del registro.** De las 421 apariciones, 41 originaron fichas nuevas y 62 coincidieron por título o URL con una ficha. Se identificaron 20 entradas de enciclopedia y 17 noticias. Las otras 281 quedaron sin ficha vinculada. Esta última cifra reúne resultados sin extracción individual y posibles versiones adicionales. Una URL repetida exacta se identifica en una columna independiente de esas decisiones. Se retiraron los parámetros de firma temporal de una URL antes de preparar la bitácora para publicación. Los conteos describen las respuestas visibles del buscador, cuyo orden puede cambiar. El motor no entregó un total universal de publicaciones elegibles.
 
 **Cómo repetir y ampliar.**
 

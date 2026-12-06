@@ -3,6 +3,8 @@ data/*
 !data/README.md
 *.npz
 *.csv
+!docs/research/SCOPING_REVIEW.csv
+!docs/research/SCOPING_SEARCH_LOG.csv
 
 # Caché del GFS y salidas del producto
 gfs_cache.npz

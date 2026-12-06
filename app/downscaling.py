@@ -211,10 +211,30 @@ def predict_windows(model, windows, times, batch_size=32):
 
 def load_model(path: Path, device="cpu"):
     checkpoint = torch.load(path, map_location="cpu", weights_only=True)
+    return model_from_checkpoint(checkpoint).to(device).eval()
+
+
+def model_from_checkpoint(checkpoint):
+    if checkpoint.get("architecture") == "temporal_embedding":
+        from proposals.temporal_embedding.model import TemporalEmbedding
+
+        model = TemporalEmbedding()
+        model.load_state_dict(checkpoint["state_dict"])
+        return model
+    if checkpoint.get("architecture") == "weather_average":
+        from proposals.weather_embedding.model import WeatherAverage
+
+        return WeatherAverage([model_from_checkpoint(member) for member in checkpoint["members"]])
+    if checkpoint.get("architecture") == "weather_embedding":
+        from proposals.weather_embedding.model import WeatherEmbedding
+
+        model = WeatherEmbedding(checkpoint["harmonics"])
+        model.load_state_dict(checkpoint["state_dict"])
+        return model
     model = DownscalingCNN(width=checkpoint["width"], base=checkpoint["base"],
                            slopes=checkpoint.get("slopes", False),
                            upslope_wind=checkpoint.get("upslope_wind", False),
                            window_size=checkpoint.get("window_size", 3),
                            architecture=checkpoint.get("architecture", "cnn"))
     model.load_state_dict(checkpoint["state_dict"])
-    return model.to(device).eval()
+    return model

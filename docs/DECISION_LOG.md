@@ -173,7 +173,7 @@ Cambio medio del error físico con la nueva pérdida (RMSE candidata menos RMSE 
 | Mayo | −0,12704 | −0,00882 | −0,00196 | +0,01408 |
 | Junio | −0,10763 | −0,00370 | −0,00061 | +0,01626 |
 
-La media del error de V aumentó en ambos bloques. La ventaja de mayo con semilla 42 cambió de signo al excluir días. Pasaron las 12 pruebas de modelos, pérdida, remapeo y exportación. Al recargar los seis checkpoints candidatos en CUDA se reprodujeron sus scores. Las configuraciones, huellas y pesos están en `runs/normalized_rmse/dev-v1/` y `runs/normalized_rmse/mse-controls-v1/`. El [informe por par](../runs/normalized_rmse/dev-v1/comparison.json) incluye los cuatro RMSE, sus cocientes y las diferencias al omitir cada día.
+La media del error de V aumentó en ambos bloques. La ventaja de mayo con semilla 42 cambió de signo al excluir días. Pasaron las 12 pruebas de modelos, pérdida, remapeo y exportación. Al recargar los seis checkpoints candidatos en CUDA se reprodujeron sus scores. Las configuraciones, huellas y pesos están en `runs/normalized_rmse/dev-v1/` y `runs/normalized_rmse/mse-controls-v1/`. El informe por par (`runs/normalized_rmse/dev-v1/comparison.json`) incluye los cuatro RMSE, sus cocientes y las diferencias al omitir cada día.
 
 ## Diagnóstico exploratorio de mezcla y calibración · 28 de noviembre de 2026
 
@@ -211,7 +211,7 @@ Se entrenó la compacta MSE con un canal adicional en WRF igual a U dz/dx + V dz
 
 La candidata ganó cuatro pares. En mayo la media cayó 0,00196 y en junio subió 0,00021. El RMSE medio de V pasó de 1,45840 a 1,47008 m/s en mayo y de 1,51932 a 1,52127 m/s en junio. El de U pasó de 1,67728 a 1,67441 y de 1,69186 a 1,69507 m/s, respectivamente. La ventaja de junio con semilla 0 cambió de signo al excluir días. Se conserva la compacta de una cabeza con MSE para la entrega.
 
-Pasaron las 13 pruebas y los seis checkpoints reprodujeron el score guardado con tolerancia absoluta de 1e-7. El informe completo está en [comparison.json](../runs/upslope_wind/dev-v1/comparison.json). Para repetir desde la raíz usar `python -m proposals.upslope_wind.compare --device cuda --output runs/upslope_wind/repro` con un directorio nuevo. La CLI admite `--upslope-wind` y el notebook incluye la variante en desarrollo.
+Pasaron las 13 pruebas y los seis checkpoints reprodujeron el score guardado con tolerancia absoluta de 1e-7. El informe completo está en comparison.json (`runs/upslope_wind/dev-v1/comparison.json`). Para repetir desde la raíz usar `python -m proposals.upslope_wind.compare --device cuda --output runs/upslope_wind/repro` con un directorio nuevo. La CLI admite `--upslope-wind` y el notebook incluye la variante en desarrollo.
 
 ## Ventana de siete mapas GFS · 29 de noviembre de 2026
 
@@ -228,7 +228,7 @@ Se entrenó la CNN compacta con MSE usando mapas consecutivos desde t−6 hasta 
 
 Con siete mapas, el score medio cayó 0,00067 en mayo y 0,00776 en junio. El RMSE medio de U pasó de 1,67728 a 1,67875 m/s en mayo y de 1,69186 a 1,71961 m/s en junio. El de V pasó de 1,45840 a 1,47121 m/s en mayo y de 1,51932 a 1,53728 m/s en junio. La comparación mantuvo el signo de cada par al excluir cualquier día. Se conserva la ventana de tres mapas para la entrega.
 
-Las ventanas completas fueron 1819/1880 y 2172/2239 en ajuste, 347/359 y 354/360 en desarrollo horario, y 115/119 y 118/120 en la cadencia puntuada, para mayo y junio respectivamente. Pasaron las 14 pruebas y la recarga de cada checkpoint en CUDA reprodujo el score con tolerancia absoluta de 1e-7. Los seis entrenamientos, pesos y el desglose por día quedaron en [el directorio de la ablación](../runs/seven_maps/dev-v1/comparison.json).
+Las ventanas completas fueron 1819/1880 y 2172/2239 en ajuste, 347/359 y 354/360 en desarrollo horario, y 115/119 y 118/120 en la cadencia puntuada, para mayo y junio respectivamente. Pasaron las 14 pruebas y la recarga de cada checkpoint en CUDA reprodujo el score con tolerancia absoluta de 1e-7. Los seis entrenamientos, pesos y el desglose por día quedaron en el directorio de la ablación (`runs/seven_maps/dev-v1/comparison.json`).
 
 Para reproducir una corrida de junio desde la raíz usar `python -m train.cnn --window-size 7 --seed 0 --device cuda --output runs/repro-seven-junio-s0`. Para reproducir los dos cortes, ejecutar en Python:
 
@@ -273,11 +273,105 @@ Sin la corrección neuronal, el score de la referencia pasó de 0,15387 a 0,2471
 
 **Decisión.** Mantener la compacta para la entrega y conservar la híbrida como candidata reproducible. Mejorar la referencia lineal resultó valioso en ambos bloques, pero el modelo completo ganó dos de seis pares en desarrollo. El promedio fijo también superó a ambos componentes en el bloque adicional. Su adopción para el reto depende de las bases sobre ensambles.
 
-Pasaron las 15 pruebas de modelo, remapeo, pérdidas, checkpoints y submission. Los seis checkpoints híbridos reprodujeron sus scores en CUDA con tolerancia absoluta de 1e−7. Se exportó un CSV temporal con las 646 800 filas de la plantilla y se comprobó la paridad con la app al redondear las 26 950 filas puntuables de las primeras 32 horas de entrada. El test solo se usó para verificar la exportación y la reserva de junio quedó fuera de estas corridas. [Resultados del bloque adicional](../runs/spatial_ridge/fixed-may-v1/comparison.json)
+Pasaron las 15 pruebas de modelo, remapeo, pérdidas, checkpoints y submission. Los seis checkpoints híbridos reprodujeron sus scores en CUDA con tolerancia absoluta de 1e−7. Se exportó un CSV temporal con las 646 800 filas de la plantilla y se comprobó la paridad con la app al redondear las 26 950 filas puntuables de las primeras 32 horas de entrada. El test solo se usó para verificar la exportación y la reserva de junio quedó fuera de estas corridas. Resultados del bloque adicional (`runs/spatial_ridge/fixed-may-v1/comparison.json`)
 
 ## Revisión previa a la subida · 4 de diciembre de 2026
 
 Codex revisó el árbol de trabajo sobre `0831842` y consolidó la evidencia del modelo compacto seleccionado en desarrollo. Pasaron las nueve pruebas del entrenador y las seis de las propuestas. Se verificaron los hashes de los datos de la corrida final del 27 de noviembre, las columnas y el orden de los 646 800 IDs del CSV. El código actual de la app recargó ese checkpoint y reprodujo a tres decimales las 26 950 filas de las primeras 32 horas de entrada en CUDA. El error máximo tras redondear en CPU fue 0,001. El entrenador y el módulo del modelo tienen huellas de código distintas a las de la corrida histórica por los cambios posteriores.
 
 El cálculo de umbral de helada devolvió las dimensiones previstas. El intento de generar el PNG se detuvo en `ModuleNotFoundError: matplotlib` con el intérprete local. La inferencia de 24 ventanas preparadas tomó una mediana de 1,78 ms en la RTX 4070 Laptop, con el checkpoint cargado, calentamiento y 20 repeticiones. Quedan por comprobar la descarga real de Open-Meteo, el renderizado con las dependencias completas y la ejecución del notebook actual en Kaggle o Colab. [Estado y entregables](PROJECT_STATUS.md) · [Reporte del producto](../REPORTE_PRODUCTO.md)
+
+## Plan de investigación y ablaciones · 5 de diciembre de 2026
+
+Se verificaron las dimensiones, los ejes y el orden de canales de los NPZ. Los JSON de la reserva confirmaron los scores de 0,32682 y 0,33693 para la compacta y la oficial adaptada. Las 15 pruebas existentes pasaron. El CSV local de entrega coincidió con la plantilla en las cinco columnas y en la secuencia de 646 800 IDs únicos, con predicciones finitas.
+
+Se priorizó probar la altura relativa como primer canal nuevo y conservar ambas CNN como referencias. El plan propone un radio inicial de 15 km para esa ablación. La reserva de junio tiene resultados conocidos y se conserva como comprobación histórica. La página de reglas de Kaggle fue inaccesible desde la consulta pública, por lo que sigue pendiente confirmar la admisibilidad del promedio fijo. Las dos tablas bibliográficas existen en el entorno local y `*.csv` las excluye de Git. [Próximos pasos](EXPERIMENTAL_PLAN.md#próximos-pasos--5-de-diciembre-de-2026) · [Reglas de Kaggle](https://www.kaggle.com/competitions/hackathon-ia-pucp-2026/rules)
+
+## Embeddings meteorológicos y ensambles
+
+El 5 de diciembre se probó una regresión ridge que usa los patrones espaciales de GFS para corregir el residuo de la base climatológica con anomalía bilineal. Se estimaron en cada ajuste 48 componentes principales de los cuatro campos de anomalías GFS de la hora actual, escalados por canal. Se blanquearon los 48 modos y se compararon dos representaciones. La primera conserva los 48 modos. La segunda añade sus interacciones con los ciclos de 24 y 12 horas hasta obtener 240 características. Ambas predicen las cuatro salidas en cada celda, con penalización ridge de 0,05 sobre el error cuadrático medio. [Literatura](research/LITERATURE_REVIEW.md) · [Implementación](../proposals/weather_embedding/model.py)
+
+| Score local ↑ | 16–31 mayo | 1–15 junio | 16–30 abril |
+|---|---:|---:|---:|
+| CNN compacta | 0,31478 | 0,37913 | 0,16204 |
+| CNN oficial adaptada | 0,31019 | 0,36575 | 0,16209 |
+| Promedio de dos CNN | 0,33540 | 0,39866 | 0,18441 |
+| Ridge con 48 modos | 0,29456 | 0,36800 | 0,13680 |
+| Ridge con 240 características | 0,25167 | 0,32834 | 0,05424 |
+| Dos CNN + ridge con 48 modos | **0,34865** | **0,41486** | **0,20022** |
+| Dos CNN + ridge con 240 características | 0,34895 | 0,41649 | 0,19913 |
+
+Mayo y junio muestran medias de tres semillas emparejadas (0, 17, 42) y las CNN usan sus checkpoints seleccionados en el propio bloque. El ridge es determinista y cada ensamble asigna el mismo peso a sus miembros en unidades físicas. Antes de evaluar abril se fijó el candidato de 48 modos, con la compacta a 18 épocas y la oficial a 21. En abril se usaron 1262 horas anteriores al 16 para ajustar y 87 mapas posteriores para evaluar, con semilla 0. Este bloque es anterior en el calendario a los de desarrollo. Todos los ajustes, incluidas las climatologías y la PCA, usan solo fechas anteriores a su evaluación.
+
+El tercer miembro de 48 modos mejoró el promedio de dos CNN en los seis pares de desarrollo. La ventaja conservó su signo al retirar cualquier día de cada comparación y en la comprobación de abril. En abril los RMSE del promedio doble y triple fueron 7,494 y 7,318 pp de RH, 0,794 y 0,776 K de T, 1,437 y 1,413 m/s de U, y 1,256 y 1,236 m/s de V. En desarrollo, la variante con armónicos consiguió una media ligeramente mayor en el ensamble, aunque rindió peor como modelo individual. Se conserva la selección previa a abril.
+
+El reajuste local usa las 2935 horas etiquetadas. El checkpoint conjunto y el CSV se guardan en `runs/weather-embedding-final-v2/`. En la primera verificación, la precisión por defecto de cuDNN en una sesión nueva produjo discrepancias de hasta 0,008 frente al CSV. Se fijaron convoluciones FP32 deterministas para el ensamble en inferencia. El test oficial solo interviene en la exportación y su comprobación. Para adoptar esta variante en la entrega competitiva sigue pendiente verificar la regla de ensambles e integrarla como configuración de entrega en el notebook.
+
+Para reproducir desde la raíz con directorios de salida nuevos, usar estas órdenes. Repetir el primer comando con semillas 17 y 42 y una salida distinta. El comparador recupera los controles locales del mismo corte y dataset o los entrena cuando faltan. Los JSON conservan los scores por variable, la sensibilidad diaria, las fechas, las versiones y las huellas de los datos y del código.
+
+```bash
+python -m proposals.weather_embedding.compare --device cuda --seed 0 --output runs/repro-embedding-dev-0
+python -m proposals.weather_embedding.compare --device cuda --confirm --output runs/repro-embedding-abril
+python -m proposals.weather_embedding.final --device cuda --output runs/repro-embedding-final
+python -m app.ejemplo_producto --pesos runs/repro-embedding-final/model.pt --dispositivo cuda
+```
+
+## Optimización de variables y comprobaciones temporales · 6 de diciembre de 2026
+
+El control combina ridge sobre 48 componentes principales de GFS y dos CNN. En desarrollo cada cifra es la media de tres scores, uno por semilla de las CNN. La métrica se calcula sobre RH/T/U/V a intervalos de tres horas. Para los experimentos de entradas se mantuvieron las mismas CNN, los pesos por tercios y las ventanas causales. [Literatura](research/LITERATURE_REVIEW.md) · [Protocolo](EXPERIMENTAL_PLAN.md)
+
+| Variante del ensamble | 16–31 mayo | 1–15 junio | 1–15 abril, comprobación |
+|---|---:|---:|---:|
+| Control de 48 componentes | 0,348651 | 0,414856 | 0,144732 |
+| Peso global de ridge aprendido en marzo | 0,348648 | 0,414732 | — |
+| Peso de ridge por variable aprendido en marzo | 0,347884 | 0,414198 | — |
+| Corrector local sobre ridge con campos GFS y rapidez | 0,348621 | 0,414860 | — |
+| Corrector local + déficit de presión de vapor | 0,348688 | 0,414868 | — |
+| Corrector local + abrigo a barlovento | 0,348660 | 0,414917 | — |
+| Corrector local + ambos derivados | 0,348728 | 0,414924 | — |
+| Ridge con tendencias a una y dos horas | **0,351256** | **0,417260** | 0,143347 |
+
+**Calibración.** Se entrenaron ambas CNN a épocas fijas (18 y 21) y el ridge con fechas anteriores a cada bloque de marzo. Los días 8–15 aportaron 64 mapas para calibración y los días 16–31 otros 88. Se minimizó el promedio de RMSE relativos con una penalización cuadrática de 0,02 hacia un peso de 1/3. Las dos CNN compartieron el peso restante. El ajuste produjo un peso único de 0,321 y pesos de 0,255/0,278/0,354/0,387 por canal RH/T/U/V. Al aplicarlos congelados en mayo y junio, los pesos por variable perdieron los seis pares frente al promedio fijo. Los artefactos incluyen los términos de ajuste y las correlaciones de los errores. [Código de calibración](../proposals/calibrated_ensemble/compare.py) · Corrida local (`runs/calibrated-weather-v2/comparison.json`)
+
+**Variables físicas.** Se calculó VPD a partir de T y RH en GFS, antes del remapeo. El índice de abrigo combina viento remapeado y obstáculos del DEM hasta 15 km a barlovento. Ambos derivados redujeron el error de viento, pero incrementaron los errores de RH y T. El aumento medio de score frente al control fue inferior a 0,0001 en ambos bloques y cambió de signo según la semilla. [Ablaciones físicas y reproducción](../proposals/terrain_ridge/README.md)
+
+**Tendencias.** Se proyectaron las diferencias de los cuatro campos GFS con respecto a una y dos horas antes sobre los mismos 48 modos espaciales. Las 144 características usan constantes estimadas en el ajuste de cada bloque. Las tendencias ganaron seis de seis pares de desarrollo y conservaron su ventaja al retirar cualquier día. Antes de puntuar abril se fijaron pesos iguales, semilla 0 y épocas 18/21. Sobre 120 mapas con 903 horas de ajuste, el score bajó 0,00139 y subieron los cuatro RMSE. También bajó al restringir el cálculo a las 118 ventanas con historial completo. Se conserva como variante experimental. [Método y reproducción](../proposals/temporal_embedding/README.md) · Comprobación local (`runs/temporal-embedding-confirm-v1/comparison.json`)
+
+Para reproducir la calibración y las ablaciones físicas desde un clon, generar primero los controles de desarrollo. Los comandos requieren los datos oficiales y directorios de salida nuevos.
+
+```bash
+python -m proposals.weather_embedding.compare --device cuda --seed 0 --output runs/weather-embedding-dev-v2-s0
+python -m proposals.weather_embedding.compare --device cuda --seed 17 --output runs/weather-embedding-dev-v2-s17
+python -m proposals.weather_embedding.compare --device cuda --seed 42 --output runs/weather-embedding-dev-v2-s42
+python -m proposals.calibrated_ensemble.compare --device cuda --output runs/repro-calibracion
+python -m proposals.terrain_ridge.compare --device cuda --output runs/repro-variables-fisicas
+```
+
+### Promedio de semillas, entrenamiento final y paridad
+
+Se fijaron seis CNN (compacta y oficial por cada semilla 0, 17 y 42) y un único ridge de 48 componentes de la hora actual. Cada CNN aporta 1/9 de la predicción y la regresión aporta 1/3. El control operativo anterior usaba las dos CNN de semilla 0 y el mismo tipo de regresión. Las columnas de la tabla son scores locales calculados sobre las mismas horas en cada fila.
+
+| Bloque | Mapas | Control semilla 0 | Media de scores de tres controles | Score al promediar predicciones |
+|---|---:|---:|---:|---:|
+| 16–31 mayo, desarrollo | 119 | 0,35140 | 0,34865 | 0,35281 |
+| 1–15 junio, desarrollo | 120 | 0,41468 | 0,41486 | 0,41973 |
+| 1–7 marzo, comprobación prefijada | 54 | 0,28692 | 0,28667 | 0,28840 |
+| 16–30 junio, reserva histórica | 112 | 0,35877 | 0,35456 | 0,35797 |
+
+La nueva combinación mejora al control operativo en tres periodos. En la reserva histórica gana el control de semilla 0. El signo de las cuatro diferencias se mantiene al retirar cualquier día completo de su bloque. Marzo tiene solo 288 horas anteriores para el ajuste y la reserva de junio ya había intervenido en diagnósticos históricos. Por ello se conserva tanto el ensamble multisemilla como el candidato de menor coste. [Resultados por canal y semilla](../proposals/seed_ensemble/README.md)
+
+**Entrenamiento e inferencia.** Con las 2935 horas oficiales se ejecutaron dos entrenamientos independientes, uno por CLI y otro ejecutando localmente en orden las celdas del notebook en fase `final_multisemilla`. Los pesos y CSV de ambas corridas quedaron en `runs/weather-seed-average-final-v1/` y `runs/cnn-20261206-130912-372268/multisemilla/`. En CUDA, la app reprodujo exactamente los cuatro valores a tres decimales de los 646 800 IDs de cada CSV con los pesos de su respectiva corrida. Entre reentrenamientos, 2846 filas difirieron en al menos una columna tras el redondeo, con diferencia absoluta máxima de 0,001. Los pesos ridge coincidieron y las CNN tuvieron diferencias de hasta 0,0000055 entre tensores. Para reproducir un envío concreto hay que distribuir el checkpoint de esa misma corrida.
+
+El checkpoint conjunto ocupa 11 835 347 bytes. En la RTX 4070 Laptop, con un lote de 24 ventanas ya preparadas, cinco calentamientos y 30 mediciones sincronizadas, la mediana fue 8,09 ms frente a 2,93 ms para el ensamble anterior. El cronometraje cubre la inferencia con pesos cargados. Pasaron 24 pruebas de dimensiones, unidades, remapeo, entrenamiento, calibración, checkpoints y formato de envío. La comprobación del notebook fue local, sin kernel de Kaggle o Colab. El score de la competición sigue pendiente de envío.
+
+```bash
+python -m proposals.weather_embedding.final --average-seeds --device cuda --output runs/repro-final-semillas
+python -m app.ejemplo_producto --pesos runs/repro-final-semillas/model.pt --dispositivo cuda
+```
+
+### Verificación de los avances para el repositorio
+
+Se volvieron a ejecutar las 24 pruebas y se verificaron los cuatro CSV locales documentados. Las columnas `id,RH,T,U,V`, el orden y la unicidad de los 646 800 IDs coinciden con la plantilla, y las predicciones son finitas. Se repitió en CUDA la inferencia de los dos checkpoints multisemilla mediante el cargador y predictor de la app. Cada salida coincidió con su CSV y la diferencia entre los dos reentrenamientos se confirmó en 2846 filas con un máximo de 0,001. Las rutas y huellas SHA-256 identifican los pares exactos de pesos y CSV. [Inventario de corridas](../models/README.md)
+
+Se prepararon para versionar las 58 fichas bibliográficas y los 421 registros de búsqueda mediante dos excepciones específicas en `.gitignore`. Se retiraron los parámetros de acceso de una URL temporal. Los datos oficiales y las salidas de las corridas siguen excluidos. Quedó pendiente la confirmación de la regla de ensambles en la página oficial, así como la elección de la corrida que se presentará en Kaggle. [Protocolo bibliográfico](research/SCOPING_PROTOCOL.md) · [Reglas de Kaggle](https://www.kaggle.com/competitions/hackathon-ia-pucp-2026/rules)
 

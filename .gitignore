@@ -18,3 +18,7 @@ venv/
 # Claves y entorno
 .env
 kaggle.json
+
+# Contexto y continuidad interna de IA (no compartir en el repo)
+AGENTS.md
+.ai/

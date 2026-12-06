@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AndesAlerta 3km · Downscaling Climático Cordillera Blanca</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">▲</div>
+      <div>
+        <h1>AndesAlerta <span>3km</span></h1>
+        <p class="subtitle">Alerta Temprana Cordillera Blanca · Downscaling IA 27 km → 3 km</p>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <div class="control-group">
+        <label for="profileSelect">Perfil operativo</label>
+        <select id="profileSelect">
+          <option value="municipal">Municipalidades / COEL</option>
+          <option value="agricultura">Agricultura / Heladas</option>
+          <option value="rutas">Rutas / Alta Montaña</option>
+        </select>
+      </div>
+
+      <button id="btnBulletin" class="btn btn-primary">📋 Boletín COEL</button>
+      <div id="statusBadge" class="status-pill">Cargando modelo…</div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Panel izquierdo: Mapa interactivo 3 km -->
+    <section class="card map-stage">
+      <div class="layer-bar">
+        <div class="layer-tabs" id="layerTabs">
+          <button class="tab active" data-var="T">Temperatura (°C)</button>
+          <button class="tab" data-var="RH">Humedad (%)</button>
+          <button class="tab" data-var="WSPD">Viento (km/h)</button>
+          <button class="tab" data-var="RISK">Mapa de Riesgo</button>
+          <button class="tab" data-var="UNCERT">Incertidumbre</button>
+          <button class="tab" data-var="GFS_T">GFS 27 km</button>
+          <button class="tab" data-var="DIFF_T">Δ 3km − GFS</button>
+        </div>
+        <div class="toggles">
+          <label><input type="checkbox" id="chkHillshade" checked /> Relieve DEM</label>
+          <label><input type="checkbox" id="chkWind" checked /> Vectores viento</label>
+          <label><input type="checkbox" id="chkPins" checked /> Localidades</label>
+        </div>
+      </div>
+
+      <div class="map-body">
+        <div class="canvas-wrap">
+          <canvas id="mapCanvas" width="490" height="700"></canvas>
+          <div id="mapTooltip" class="tooltip hidden"></div>
+          <div class="compass">N ▲</div>
+          <div class="scale-tag">Resolución: 3 km (70×35)</div>
+        </div>
+        <div class="legend-col">
+          <div id="legendMax" class="legend-label">--</div>
+          <canvas id="legendCanvas" width="18" height="240"></canvas>
+          <div id="legendMin" class="legend-label">--</div>
+          <div id="legendUnit" class="legend-unit">°C</div>
+        </div>
+      </div>
+
+      <div class="time-bar">
+        <button id="btnPlay" class="btn btn-ghost">▶ Play</button>
+        <input id="timeSlider" type="range" min="0" max="47" value="0" />
+        <div id="timeLabel" class="time-label">--</div>
+        <button id="btnColdest" class="btn btn-chip" title="Ir a la hora más fría">❄ Pico helada</button>
+        <button id="btnWindiest" class="btn btn-chip" title="Ir a la hora con mayor viento">💨 Pico viento</button>
+      </div>
+    </section>
+
+    <!-- Panel derecho: Decisión territorial -->
+    <aside class="side-panel">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-title">T° Mínima 48h</span>
+          <strong id="kpiTmin" class="kpi-value cold">--</strong>
+          <span id="kpiTminSub" class="kpi-sub">Pico helada: --</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-title">Área en Helada (3km vs GFS)</span>
+          <strong id="kpiFrost" class="kpi-value">--</strong>
+          <span id="kpiFrostSub" class="kpi-sub">GFS 27 km detecta: --</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-title">Ráfaga Máxima 48h</span>
+          <strong id="kpiWind" class="kpi-value warn">--</strong>
+          <span id="kpiWindSub" class="kpi-sub">Pico viento: --</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-title">Riesgo Territorial</span>
+          <strong id="kpiRisk" class="kpi-value">--</strong>
+          <span id="kpiRiskSub" class="kpi-sub">Aire seco crítico: --</span>
+        </div>
+      </div>
+
+      <!-- Detalle del distrito o celda seleccionada -->
+      <section class="card detail-card">
+        <div class="detail-head">
+          <div>
+            <h2 id="ptTitle">Huaraz</h2>
+            <p id="ptCoords" class="muted">--</p>
+          </div>
+          <span id="ptBadge" class="badge">--</span>
+        </div>
+        <p id="ptRec" class="rec-box">Selecciona un distrito o haz clic en cualquier punto del mapa de 3 km.</p>
+        <div class="chart-wrap">
+          <div class="chart-title">
+            <span>Pronóstico 48h · Temperatura 3 km (sólida) vs GFS 27 km (punteada)</span>
+            <span id="ptMetrics" class="muted">--</span>
+          </div>
+          <svg id="pointChart" viewBox="0 0 460 155" preserveAspectRatio="none"></svg>
+        </div>
+      </section>
+
+      <!-- Ranking de localidades -->
+      <section class="card table-card">
+        <div class="section-head">
+          <h3>Distritos y Pasos Prioritarios (48h)</h3>
+          <span class="muted">Clic para inspeccionar</span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Localidad</th>
+                <th>Alt.</th>
+                <th>Tmín</th>
+                <th>Vmáx</th>
+                <th>Nivel</th>
+              </tr>
+            </thead>
+            <tbody id="locTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Pisos altitudinales -->
+      <section class="card bands-card">
+        <h3>Resumen por Piso Altitudinal</h3>
+        <div id="bandsGrid" class="bands-grid"></div>
+      </section>
+    </aside>
+  </main>
+
+  <!-- Modal Boletín COEL -->
+  <div id="bulletinModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>📋 Boletín Operativo Municipal · AndesAlerta 3km</h2>
+        <button id="btnCloseModal" class="btn btn-ghost">✕</button>
+      </div>
+      <p class="muted">Listo para difundir por WhatsApp COEL/COER o imprimir para reporte municipal.</p>
+      <pre id="bulletinText" class="bulletin-pre"></pre>
+      <div class="modal-actions">
+        <button id="btnCopyBulletin" class="btn btn-primary">Copiar texto WhatsApp</button>
+        <button id="btnPrintBulletin" class="btn btn-ghost">Imprimir / PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

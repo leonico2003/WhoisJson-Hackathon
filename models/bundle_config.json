@@ -1,0 +1,114 @@
+{
+  "version": "Exp-21-22C-fp16-100pct",
+  "val_score_jun_ref": 0.3994,
+  "reftest_jun_ref": 0.4833,
+  "storage_mode": "0b_fp16_unpruned",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "blend_weights": {
+    "pth_10c": {
+      "resunet_thermo": 0.3,
+      "cbam_thermo": 0.2,
+      "fno_thermo": 0.3,
+      "convgru_thermo": 0.2
+    },
+    "pwd_no_fnowd": {
+      "resunet_wind": 0.27,
+      "cbam_wind": 0.21,
+      "convgru_wind": 0.24,
+      "convgru_rec_wind": 0.28
+    },
+    "pth_dl": {
+      "pth_10c": 0.74,
+      "joint4_fno": 0.14,
+      "joint4_convgru": 0.12
+    },
+    "pwd_dl": {
+      "pwd_no_fnowd": 0.42,
+      "convgru_hl25_wind": 0.16,
+      "joint4_fno": 0.3,
+      "joint4_convgru": 0.12
+    },
+    "rh_logit_blend": {
+      "pth_dl": 0.76,
+      "rh_tree": 0.08,
+      "analog_rh": 0.16
+    },
+    "rh_tree": {
+      "elev_spec_RH": 0.55,
+      "lgbm_direct_RH": 0.45
+    },
+    "t_pix_bias": 0.1,
+    "uv_lgbm_stack": 0.18,
+    "u_pix_bias": 0.08
+  },
+  "models": {
+    "resunet_thermo": [
+      "resunet_thermo_s0.pt",
+      "resunet_thermo_s1.pt",
+      "resunet_thermo_s2.pt"
+    ],
+    "resunet_wind": [
+      "resunet_wind_s0.pt",
+      "resunet_wind_s1.pt",
+      "resunet_wind_s2.pt"
+    ],
+    "cbam_thermo": [
+      "cbam_thermo_s0.pt",
+      "cbam_thermo_s1.pt",
+      "cbam_thermo_s2.pt"
+    ],
+    "cbam_wind": [
+      "cbam_wind_s0.pt",
+      "cbam_wind_s1.pt",
+      "cbam_wind_s2.pt"
+    ],
+    "fno_thermo": [
+      "fno_thermo_s0.pt",
+      "fno_thermo_s1.pt",
+      "fno_thermo_s2.pt"
+    ],
+    "convgru_thermo": [
+      "convgru_thermo_s0.pt",
+      "convgru_thermo_s1.pt",
+      "convgru_thermo_s2.pt"
+    ],
+    "convgru_wind": [
+      "convgru_wind_s0.pt",
+      "convgru_wind_s1.pt",
+      "convgru_wind_s2.pt"
+    ],
+    "convgru_rec_wind": [
+      "convgru_rec_wind_s0.pt",
+      "convgru_rec_wind_s1.pt",
+      "convgru_rec_wind_s2.pt"
+    ],
+    "convgru_hl25_wind": [
+      "convgru_hl25_wind_s0.pt",
+      "convgru_hl25_wind_s1.pt",
+      "convgru_hl25_wind_s2.pt"
+    ],
+    "joint4_fno": [
+      "joint4_fno_s0.pt",
+      "joint4_fno_s1.pt",
+      "joint4_fno_s2.pt"
+    ],
+    "joint4_convgru": [
+      "joint4_convgru_s0.pt",
+      "joint4_convgru_s1.pt",
+      "joint4_convgru_s2.pt"
+    ]
+  },
+  "trees": [
+    "lgbm_direct_RH.txt",
+    "elev_spec_RH_b0.txt",
+    "elev_spec_RH_b1.txt",
+    "elev_spec_RH_b2.txt",
+    "lgbm_stack_U.txt",
+    "lgbm_stack_V.txt"
+  ],
+  "analog_bank": "analog_rh.pt"
+}

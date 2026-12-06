@@ -1,139 +1,99 @@
-# Hackathon IA PUCP 2026 · Repositorio base
+# AndesAlerta 3km · Downscaling Climático en la Cordillera Blanca
 
-**DSC PUCP × Grupo de Inteligencia Artificial PUCP (IA-PUCP)**
+**Hackathon IA PUCP 2026 (DSC PUCP × IA-PUCP)** · Sistema de alerta temprana municipal a **3 km de resolución** (`70×35`) a partir de pronósticos globales **GFS (`~27 km`, `17×13`)** y topografía **DEM**, usando exactamente el mismo ensamble ganador en Kaggle (**Public LB: `0.50491`**).
 
-Convierte el pronóstico global del clima (GFS, ~27 km) en mapas de alta resolución (3 km) de humedad, temperatura y viento para la Cordillera Blanca, y llévalo a un producto que le sirva a alguien real.
+> **Video pitch:** `[Link al video pitch]`  
+> **Integrantes (`[Nombre del equipo]`):** `[Integrante 1]`, `[Integrante 2]`, `[Integrante 3]`, `[Integrante 4]`
 
-> **Lleva tu modelo más allá de la métrica.**
+---
 
-Este repositorio es la **plantilla de tu equipo**: tiene la estructura, el starter del modelo y un ejemplo de producto que ya corre. Las reglas completas están en las **bases** y el detalle de cómo participar, en la **Guía del participante**. Si hay una contradicción, prevalecen las bases.
+## ¿Qué hace y para quién?
 
-## 0. Crea el repositorio de tu equipo
+**AndesAlerta 3km** está diseñado para **municipalidades, oficinas de Gestión del Riesgo de Desastres (COEL / COER Áncash)**, agencias agrarias y gestores de rutas cordilleranas en el Callejón de Huaylas y Conchucos (`lat -10.26° a -8.40°`, `lon -78.03° a -77.10°`, `115 m a 5,782 m`).
 
-1. Arriba a la derecha, haz clic en **Use this template → Create a new repository**.
-2. Créalo en la cuenta de un integrante, **público**, con el nombre que quieran.
-3. Agrega a los demás integrantes como colaboradores (*Settings → Collaborators*).
-4. Clónalo y trabaja ahí. La URL de ese repositorio es tu entregable B.
+Transforma las salidas de 3 km de `[RH, T, U, V]` e incertidumbre del ensamble en:
+- **Mapa interactivo 3 km con relieve DEM sombreado y vectores de viento** (`7` capas: Temperatura `°C`, Humedad `%`, Viento `km/h`, Mapa de Riesgo, Incertidumbre `±std` entre familias, `GFS 27 km` y diferencia `Δ 3 km − GFS`).
+- **Selector modular de 3 perfiles operativos:** `Municipalidades / COEL`, `Agricultura / Heladas` y `Rutas / Alta Montaña`.
+- **Alertas y series 48 h (hora de Lima)** para `15` localidades y pasos reales (**Huaraz, Carhuaz, Yungay, Caraz, Recuay, Cátac, Chavín, Huari, Chacas, San Luis, Pomabamba, Sihuas, Punta Olímpica, Llanganuco, Cahuish**) más resumen por piso altitudinal (`<2,500 m`, `2,500–4,500 m`, `>4,500 m`).
+- **Boletín Operativo COEL** listo para copiar por WhatsApp o imprimir.
 
-## Estructura
+---
 
-```text
-├── README.md               ← esta guía (reemplázala por la de tu producto al final)
-├── REPORTE_PRODUCTO.md     ← reporte que completa tu equipo
-├── requirements.txt
-├── data/                   ← aquí bajas la data de Kaggle (no se sube a GitHub)
-├── train/
-│   └── starter_notebook.ipynb   ← de la data oficial al submission.csv (score ≈ 0.40)
-├── models/                 ← pesos de tu modelo final
-└── app/                    ← tu producto
-    ├── gfs_forecast.py     ← descarga el pronóstico GFS en el formato de tu modelo
-    └── ejemplo_producto.py ← ejemplo de punta a punta: GFS → modelo → alerta de heladas
+## Modelo y resultados
+
+- **Ensamble consolidado (`Exp-21-22C-fp16-100pct`):** `33` redes neuronales (`CompactResUNetV3`, `CBAMResUNet`, `FNO-ConvNeXt`, `ConvGRU-ResUNet`, `ConvGRU-Recency`, `ConvGRU-hl25`, `Joint-4V FNO` y `Joint-4V ConvGRU` — `22.95 M` parámetros guardados en `fp16` sin pérdida), `6` modelos `LightGBM` (incluidos **3 Especialistas por Elevación** en `RH` + *stacking* OOF en `U, V`) y un banco compacto de **Análogos Meteorológicos `k-NN v2`** (`K=25`, `logit(RH)`).
+- **Métricas verificadas:**
+  - **Kaggle Public Leaderboard:** **`0.50491`** (`submission.csv`, `100%` de `train.npz`).
+  - **Validación temporal estricta (`16–30 jun 2024`):** **`0.3994`** (`RefTest = 0.4833` · `RH=0.5015, T=0.5843, U=0.2933, V=0.2186`).
+  - **Tamaño total en `models/`:** **`81.66 MB`** (`43` archivos, `< 100 MB` directo en GitHub).
+  - **Inferencia en producto (48 h):** **`6.64 s`** en GPU (`NVIDIA GeForce GTX 1660 SUPER`), con caché de GFS (`3 h`) y caché de predicción (`< 20 ms` por interacción).
+
+*(Detalle completo en [REPORTE_PRODUCTO.md](REPORTE_PRODUCTO.md).)*
+
+---
+
+## Instalación y ejecución rápida
+
+### 1. Entorno y dependencias
+```bash
+python -m venv .venv
+source .venv/bin/activate      # En Windows: .venv\Scripts\activate
+pip install -r requirements.txt
 ```
 
-## 1. Baja la data (desde Kaggle)
-
-La data **no está en este repositorio** (pesa más de lo que GitHub acepta). Bájala desde la pestaña *Data* de la competencia o con la API de Kaggle, desde la raíz del repositorio:
-
+### 2. Descargar la data oficial (necesario `data/static.npz` para el producto y `train/test` para re-entrenar)
 ```bash
-pip install kaggle
 kaggle competitions download -c hackathon-ia-pucp-2026
 unzip hackathon-ia-pucp-2026.zip -d data/
 ```
 
-| Archivo | Contenido |
-|---|---|
-| `train.npz` | `X` (2935, 17, 13, 4) GFS · `Y` (2935, 70, 35, 4) WRF · `times` — 18 feb a 30 jun 2024 |
-| `test.npz` | `X` (792, 17, 13, 4) · `times` — 2 jul a 4 ago 2024 (sin `Y`: eso es lo que predices) |
-| `static.npz` | `dem` (70, 35) en metros y las coordenadas de ambas grillas |
-| `sample_submission.csv` | Formato de envío, lleno con la climatología (score 0) |
-
-**Convenciones**
-
-- Variables, en este orden: `RH` (%), `T` (K), `U` (m/s), `V` (m/s).
-- GFS 17×13: **fila 0 = norte**. WRF y DEM 70×35: **fila 0 = sur**. Columna 0 = oeste en ambas.
-- `times` en formato `YYYYMMDDHH` y en **UTC** (hora de Perú = UTC − 5).
-- Valida con un corte temporal (por ejemplo, las últimas 2 semanas de junio). **Nunca** con un split aleatorio.
-
-## 2. Entrena tu modelo (`train/`)
-
+### 3. Ejecutar el producto web (`AndesAlerta 3km` — FastAPI + Frontend)
 ```bash
-python -m venv .venv && source .venv/bin/activate   # en Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-jupyter notebook train/starter_notebook.ipynb
+uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
+Abre en tu navegador **`http://127.0.0.1:8000`** (documentación de la API en `/docs`).
 
-El starter carga la data de `data/`, valida con la métrica oficial, entrena una CNN chica con el relieve, genera `submission.csv` y guarda los pesos en `models/modelo.pt`. También corre en Kaggle (pestaña *Code* de la competencia, con *GPU T4*) o en Google Colab.
-
-Úsalo como punto de partida: tu versión final debe quedar en `train/` como un **notebook reproducible** que, corrido de principio a fin solo con la data oficial, entrene tu modelo y genere el `submission.csv` de tu submission final.
-
-## 3. Construye tu producto (`app/`)
-
-Tu producto usa **el mismo modelo** con el que compites en Kaggle, alimentado con el pronóstico GFS de Open-Meteo. Alrededor puedes agregar lo que quieras: LLMs, traducción, alertas, otras fuentes de datos.
-
-```python
-from gfs_forecast import get_gfs_forecast, make_windows
-
-X, times = get_gfs_forecast(forecast_hours=48, cache_path="gfs_cache.npz")
-# X: (horas, 17, 13, 4) = RH (%), T (K), U, V (m/s) · times en UTC
-Xw, tw = make_windows(X, times)   # (horas, 3, 17, 13, 4) = [t-2, t-1, t]
-# normaliza igual que en tu entrenamiento y pásalo a tu modelo
-
-# Fechas pasadas (opcional, solo para el producto):
-Xp, tp = get_gfs_forecast(start_date="2026-07-01", end_date="2026-07-07")
-```
-
-Prueba el ejemplo de punta a punta (necesita `data/static.npz`):
-
+### 4. (Opcional) Ejecutar el script CLI de alerta de heladas
 ```bash
-python app/ejemplo_producto.py
+python app/ejemplo_producto.py --horas 24
+```
+Genera el mapa de heladas en `app/salidas/alerta_heladas.png` usando exactamente el mismo motor `app/predictor.py` y los pesos de `models/`.
+
+### 5. (Opcional) Reproducir entrenamiento y `submission.csv` desde cero
+```bash
+jupyter nbconvert --to notebook --execute --inplace train/submission_notebook.ipynb
+```
+Usa únicamente la data oficial en `data/`, con semillas fijas y rutas relativas (compatible con Kaggle/Colab y GPU local).
+
+---
+
+## Estructura del repositorio
+
+```text
+├── README.md                      ← documentación del producto final
+├── REPORTE_PRODUCTO.md            ← reporte técnico y de impacto (6 preguntas)
+├── requirements.txt               ← dependencias con versiones explícitas
+├── train/
+│   ├── starter_notebook.ipynb     ← starter base de la competencia
+│   └── submission_notebook.ipynb  ← notebook final reproducible (0.50491 LB)
+├── models/                        ← 43 archivos (81.66 MB totales < 100 MB)
+│   ├── bundle_config.json         ← manifiesto y pesos del ensamble
+│   ├── stats.pt                   ← normalización, climatologías y sesgo píxel
+│   ├── analog_rh.pt               ← banco compacto de análogos k-NN (uint8/fp16)
+│   ├── *.pt                       ← 33 checkpoints neuronales state_dict() en fp16
+│   └── *.txt                      ← 6 modelos LightGBM (incl. elev_spec_RH_b0..2)
+├── data/                          ← data oficial de Kaggle (excluida de Git)
+└── app/                           ← producto AndesAlerta 3km
+    ├── gfs_forecast.py            ← cliente Open-Meteo GFS con caché obligatoria
+    ├── predictor.py               ← inferencia exacta compartida (100% paridad)
+    ├── risk_engine.py             ← perfiles, localidades de Áncash y boletín COEL
+    ├── main.py                    ← servidor FastAPI + API REST
+    ├── static/                    ← frontend web autocontenido (Canvas 2D DEM)
+    └── ejemplo_producto.py        ← CLI conectado a predictor.py
 ```
 
-Genera `app/salidas/alerta_heladas.png`. Luego reemplaza la función `predecir()` por tu modelo, cargando los pesos de `models/`, y construye tu producto sobre esa base (o reemplázalo por completo).
+---
 
-**Usa caché.** Cada descarga de la grilla completa cuenta como ~221 llamadas al plan gratis de Open-Meteo (5,000 por hora). Guarda el resultado y refréscalo cada 1 a 6 horas; no descargues en cada consulta del usuario.
-
-**Regla de datos:** `gfs_forecast.py` es solo para el producto. Para entrenar y para la submission de Kaggle solo se puede usar la data oficial de la competencia.
-
-## 4. Lo que debe tener tu repositorio al entregar
-
-- [ ] `README.md` reescrito para tu producto: qué hace y para quién, cómo instalarlo y ejecutarlo en pocos pasos, el link al video pitch y los integrantes del equipo.
-- [ ] **Un notebook reproducible de entrenamiento** en `train/` que, corrido de principio a fin solo con la data oficial, entrene tu modelo y genere el `submission.csv` de tu submission final. Fija las semillas, usa rutas relativas y déjalo con las salidas guardadas. Debe poder correr en Kaggle o Colab. Con nombre `submission_notebook.ipynb`
-- [ ] **Los pesos del modelo** en `models/`. Guarda solo los pesos, no el estado del optimizador. Si aun así pasan de 100 MB (el límite de GitHub), súbelos a Google Drive o Hugging Face, con acceso para cualquiera con el link, y pon el link en el README.
-- [ ] El código del producto en `app/`, que carga **esos mismos pesos**.
-- [ ] `requirements.txt` con las versiones de las librerías que usaste.
-- [ ] Ninguna clave de API en el código: usa variables de entorno.
-- [ ] `REPORTE_PRODUCTO.md` completo (ver abajo).
-
-### El reporte del producto
-
-Completa `REPORTE_PRODUCTO.md` respondiendo sus 6 preguntas, de forma breve:
-
-1. ¿Qué modelo o arquitectura usaron?
-2. ¿Para quién es y qué problema le resuelve?
-3. ¿Cuál es la propuesta de valor del producto?
-4. ¿Por qué tu producto es diferente a algo usual?
-5. ¿Cómo usa el producto la salida de tu modelo?
-6. Limitaciones y próximos pasos.
-
-El jurado lo lee durante la preselección: es la forma más rápida de que entienda tu solución antes de ver el video.
-
-## Fechas clave (hora de Lima)
-
-| Hito | Fecha |
-|---|---|
-| Cierre de inscripciones | lun 7 dic, 23:59 |
-| **Cierre de Kaggle y entregables** | **mar 8 dic, 23:59** |
-| Anuncio de finalistas | jue 10 dic |
-| Final presencial | sáb 12 dic, 2:00–5:00 p. m., auditorio de FACI (PUCP) |
-
-## Referencia
+## Referencia científica
 
 Carhuancho, C., Villanueva, E., Yarlequé, C., Principe, R. E., & Castromonte, M. (2025). *Generating high-resolution climate data in the Andes using artificial intelligence: A lightweight alternative to the WRF model.* Artificial Intelligence in Geosciences, 6, 100143. https://doi.org/10.1016/j.aiig.2025.100143
-
-La data de esta competencia fue reprocesada para el reto: no compares tus resultados con las métricas del paper.
-
-## Contacto
-
-DSC PUCP · dsc.pucp@gmail.com · Daniel Malca, organizador · daniel.malca@pucp.edu.pe
-
-Dudas sobre la data o las reglas: en el grupo de participantes.

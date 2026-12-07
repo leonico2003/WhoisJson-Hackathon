@@ -44,3 +44,11 @@ E-MEZ-01,2026-12-07,exp/metrica,Familia Hiroshi en el corte C y mezcla con el co
 E-RUI-01,2026-12-07,exp/metrica,Ruido gaussiano en entradas 0.05 (gcnn192_w7_n05),A B C S,0.4233,0.4386,0.4583,,0.4620,,,,,neutro,igual a sin ruido (0.4624)
 E-RUI-02,2026-12-07,exp/metrica,Ruido gaussiano en entradas 0.15 (gcnn192_w7_n15),A B C S,0.4311,0.4454,0.4655,,0.4661,,,,,adoptar,+0.0037 frente a 0.4624; +0.007 por semilla en A B C; entra al conjunto
 E-RUI-03,2026-12-07,exp/metrica,Ruido gaussiano en entradas 0.10 en cnn (cnn192_w7_n10),A B C S,,0.4493,0.4667,,0.4635,,,,,adoptar,+0.0026 frente a cnn192_w7 (0.4609); conjunto 0.48132 (est. J 0.5105 mezcla 0.5152)
+E-RUI-04,2026-12-07,exp/metrica,Ruido gaussiano en entradas 0.25 (gcnn192_w7_n25),A B C S,0.4412,0.4542,0.4692,,0.4598,,,,,descartar,-0.0063 frente a n15 (0.4661); una semilla 0.4492 frente a 0.4519
+E-RUI-05,2026-12-07,exp/metrica,Ruido gaussiano en entradas 0.40 (gcnn192_w7_n40),A B C S,0.4156,0.4298,0.4464,,0.4366,,,,,descartar,demasiado ruido; peor que sin ruido en todos los cortes
+E-RUI-06,2026-12-07,exp/metrica,Ruido gaussiano en entradas 0.25 en cnn (cnn192_w7_n25),A B C S,0.4360,0.4576,0.4713,,0.4590,,,,,descartar,-0.0045 frente a cnn192_w7_n10 (0.4635)
+E-RUI-07,2026-12-07,exp/metrica,Ventana t-6..t+6 con ruido 0.25 (gcnn192_w13_n25),A B C S,0.4370,0.4509,0.4733,,0.4599,,,,,descartar,el ruido sube la ventana larga (0.4599 frente a ~0.414 en A) pero no alcanza a w7_n15
+E-RUI-08,2026-12-07,exp/metrica,Ruido 0.15 en gcnn192_w5 (gcnn192_w5_n15),A B C S,0.4438,0.4621,0.4756,,0.4655,,,,,adoptar,+0.0040 frente a gcnn192_w5 (0.4615)
+E-RUI-09,2026-12-07,exp/metrica,Ruido 0.15 en cnn192_w7 (cnn192_w7_n15),A B C S,0.4384,0.4646,0.4796,,0.4644,,,,,adoptar,+0.0035 frente a cnn192_w7 y +0.0009 frente a n10
+E-RUI-10,2026-12-07,exp/metrica,Ruido 0.15 en gcnn192 sin ventana (gcnn192_n15),A B C S,0.4397,0.4546,0.4715,,0.4609,,,,,neutro,igual que sin ruido (0.4608): sin ventana no hay sobreajuste que corregir
+E-CON-05,2026-12-07,exp/metrica,Conjunto con miembros con ruido (estimar),A B C S,0.4626,0.4787,0.4932,0.5005,0.4838,0.3616,0.4128,0.5865,0.7040,adoptar,0.48377 frente a 0.48132; est. J 0.5129 mezcla con Hiroshi 0.5164

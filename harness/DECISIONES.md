@@ -45,3 +45,11 @@ ajuste + bloque validado pseudo-etiquetado). Corte C: 0,4724 → 0,4762 (+0,0038
 ## D-009 · 2026-12-08 · descartada
 Stacker LightGBM del residuo (calibración local). Mejora 16 may–15 jun (+0,005) pero empeora 16–30 jun con
 cualquier factor y empeora RH en ambos. La corrección aprendida no se traslada a la estación siguiente.
+
+## D-010 · 2026-12-07 · aprobada
+Contexto: ruido gaussiano en las entradas al entrenar (A, B, C, S × 3 semillas). 0,15 mejora gcnn192_w7
+(+0,0037), gcnn192_w5 (+0,0040) y cnn192_w7 (+0,0035); 0,25 y 0,40 empeoran; sin ventana no cambia. El conjunto
+pasa de 0,48132 a 0,48377 fuera de muestra. Decisión: los alumnos con pseudo-etiquetas pasan a las versiones con
+ruido 0,15 y se arma v6 (misma composición que v5). Estimado ≈ 0,519 en la escala de v5 (que dio 0,51251
+público), es decir, unas milésimas de mejora: no alcanza el umbral acordado para gastar envío (local ≥ 0,55).
+Queda como candidato preparado. Aprobó: Alejandro (ciclo autónomo).

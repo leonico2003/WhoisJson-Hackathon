@@ -1,4 +1,4 @@
-# Estado · 8 dic 2026, madrugada
+# Estado · 7 dic 2026, tarde
 
 - **Etapa:** subir la métrica ([REGLAS.md §1](REGLAS.md), ciclo en [LOOP.md](LOOP.md)).
 - **Público vigente:** 0,51211 (mezcla 50/50 Hiroshi + Joaquín).
@@ -46,18 +46,13 @@ runs/familias/familias.npz --campo mezcla --salida runs/hiroshi_alumno/v2`) y de
 - No queda nada corriendo. Artefactos locales (no versionados) en runs/: alumno/, hiroshi_alumno/v3,
   ridge_th_final, envios/, busqueda/.
 
-## Retomar tras el reinicio (07-dic, tarde)
-Hallazgo: el ruido gaussiano en las entradas al entrenar es la primera regularización que mejora el conjunto
-(0,47941 → 0,48132; est. mezcla ≈ 0,5152). Las entradas extra sobreajustan (~120 días): ventanas largas,
-contexto del día y redes anchas empeoran; con ruido puede cambiar.
-
-Cola a correr, **de a un trabajo** (con dos o tres a la vez el sistema corta por memoria):
-1. Ruido fuerte (sin hacer):
-   `python -m proposals.gpu_sweep.exp --resume runs/gpu_sweep/exp-1207-003232 --configs gcnn192_w7_n25 gcnn192_w7_n40 cnn192_w7_n25 gcnn192_w13_n25`
-   Ojo: al terminar entra al paso final (ajuste completo + test), que es el que pide más memoria.
-2. Con el mejor nivel de ruido: versiones con ruido de los cuatro miembros (gcnn192_w7, cnn192_w7,
-   gcnn192, gcnn192_w5) y `python -m harness.herramientas.estimar --run runs/gpu_sweep/exp-1207-003232`.
-3. Reentrenar los alumnos con pseudo-etiquetas usando esas configuraciones con ruido
-   (`proposals/self_training/final.py`, maestro runs/familias/familias.npz:mezcla) y armar v6 con
-   `harness/herramientas/armar_envio.py` (Hiroshi v3 0,5 + alumnos con ruido + ridge_th), validar con
-   `validar_envio.py`. Solo se sube si el estimado lo justifica (sin cupo de envíos; regla: local ≥ 0,55).
+## Cierre de la tarde 07-dic (cola de ruido terminada)
+- Ruido fuerte (0,25 y 0,40) empeora; 0,15 mejora gcnn192_w7, gcnn192_w5 y cnn192_w7 (+0,0035 a +0,0040).
+  Conjunto fuera de muestra 0,48132 → 0,48377 (est. mezcla con Hiroshi 0,5164). Ver E-RUI-04…10, E-CON-05, D-010.
+- Alumnos con pseudo-etiquetas y ruido listos en runs/alumno/v3_ruido (3 configuraciones × 8 semillas).
+- **v6_hiroshiAlumno_alumnosRuido_ridge** armado y validado (est. ≈ 0,519, unas milésimas sobre v5). No se
+  sube: no llega al umbral acordado (local ≥ 0,55) y v5 mostró que mejoras de este tamaño casi no se ven en
+  el público (+0,0004 contra +0,006 estimado). Queda como candidato si el grupo quiere usar un envío.
+- En curso: validación de dos rondas de pseudo-etiquetas con gcnn192_w7_n15 en C y B
+  (`proposals/self_training/validar.py --rondas 2 --solo-puntuadas`, salida runs/self_training/ruido_2rondas).
+- Siguiente: si la segunda ronda suma en ambos cortes, reentrenar alumnos con maestro = v6 y armar v7.

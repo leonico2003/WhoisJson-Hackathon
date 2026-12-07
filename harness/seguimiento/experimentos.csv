@@ -21,3 +21,7 @@ E-STK-01,2026-12-08,main,Stacker LightGBM sobre residuo fuera de muestra de gcnn
 E-STK-02,2026-12-08,main,Stacker LightGBM sobre residuo fuera de muestra de gcnn192_w7,16 may-15 jun,0.49621,,,,,,,,,descartar,+0.005 con factor 0.5 pero no se sostiene en el corte mas reciente
 E-ST-03,2026-12-08,main,Auto-entrenamiento con pseudo-etiquetas solo en horas puntuadas (como en test),C,,,0.47712,,,,,,,adoptar,maestro 0.47255; +0.0046; mejora las 4 variables
 E-06-01,2026-12-08,main,gcnn192_w7_r30 muestreo con peso a semanas recientes (tau 30 dias),A B C,,,,,,,,,,descartar,pierde en las 6 semillas de A y B frente a gcnn192_w7; tanda cortada
+E-ENS-02,2026-12-08,exp/metrica,Conjunto voraz con ridge_th: gcnn192_w7 ema + ridge_th + cnn192_w7 raw + gcnn192 raw,A B C S,0.45836,0.47412,0.48928,0.49588,0.47941,,,,,adoptar,referencia recalculada 0.47512 exacta; est. Kaggle J 0.5086 mezcla 0.5143
+E-07-01,2026-12-08,exp/metrica,ridge_th en nuestros cortes,A B C S,,,,,0.4317,,,,,miembro del conjunto,cocientes 0.401 0.459 0.647 0.766
+E-07-02,2026-12-08,exp/metrica,unet96_w7,A B C S,,,,,0.4578,,,,,descartar,no entra al conjunto voraz
+E-07-03,2026-12-08,exp/metrica,dunet32_w7,A B C S,,,,,0.4397,,,,,descartar,

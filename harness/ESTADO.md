@@ -17,3 +17,16 @@ LightGBM del residuo, suavizado espacial del viento.
 
 ## En curso
 Alumnos v2 (más semillas + gcnn192_w5), séptima tanda (U-Net, rama global más ancha, ridge_th), Optuna.
+
+## Interrupción 03:2x
+El sistema se quedó sin memoria con tres trabajos a la vez (gcnn256_w7 + Optuna en cola, validación de
+auto-entrenamiento en 2 rondas y reentrenamiento de Hiroshi con pseudo-etiquetas) y se detuvieron.
+Para retomarlos: correr el de Hiroshi **solo** (`python -m harness.herramientas.hiroshi_alumno --maestro
+runs/familias/familias.npz --campo mezcla --salida runs/hiroshi_alumno/v2`) y después el resto.
+
+## Candidatos listos (runs/envios/, sin enviar)
+| Envío | Composición | Estimado Kaggle |
+|---|---|---|
+| v4_hiroshi_alumnos8_ridge | Hiroshi 0,5 + alumnos gcnn192_w7 (8) + cnn192_w7 (8) + gcnn192_w5 (4) + ridge_th, 0,125 c/u | ≈ 0,516 |
+| v3_hiroshi_alumno_ridge | Hiroshi 0,5 + alumno v1 0,375 + ridge_th 0,125 | ≈ 0,515 |
+| v1_hiroshi_alumno | Hiroshi 0,5 + alumno v1 0,5 | ≈ 0,514 |

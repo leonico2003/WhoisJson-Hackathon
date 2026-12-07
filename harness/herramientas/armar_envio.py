@@ -21,6 +21,13 @@ OFFICIAL = np.array([25.360, 2.0652, 2.6776, 2.0876])
 
 
 def load(spec, tt):
+    if spec.endswith(".csv"):
+        frame = pd.read_csv(spec, dtype={"id": str})
+        parts = frame["id"].str.split("_", expand=True)
+        ti = pd.Index(tt).get_indexer(parts[0])
+        out = np.full((len(tt), 70, 35, 4), np.nan)
+        out[ti, parts[1].astype(int).to_numpy(), parts[2].astype(int).to_numpy()] = frame[["RH", "T", "U", "V"]].to_numpy()
+        return out
     if ":" in spec and spec.split(":")[0].endswith(".npz"):
         path, field = spec.rsplit(":", 1)
         with np.load(path) as archive:

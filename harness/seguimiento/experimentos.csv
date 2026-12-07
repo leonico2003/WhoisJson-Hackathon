@@ -32,3 +32,6 @@ E-OPT-02,2026-12-07,exp/metrica,Optuna estudio b (ancho 160-256 epocas 14-30),B 
 E-OPT-03,2026-12-07,exp/metrica,Optuna estudio c (ancho 224-320 epocas 8-18),B C sem 0,,,,,,,,,,ver d,mejor 0.4551 (320/13 ep/lr 1e-3/wd 1e-6)
 E-OPT-04,2026-12-07,exp/metrica,Optuna estudio d (ancho 320-512),B C sem 0,,,,,,,,,,meseta,320 0.4553; 384 0.4553; 512 0.4510 y 3x mas lento
 E-OPT-05,2026-12-07,exp/metrica,Confirmacion gcnn320_opt / gcnn384_opt / cnn320_opt (4 cortes x 3 semillas),A B C S,,,,,0.4554 / 0.4592 / 0.4557,,,,,descartar,ganan con 1 semilla en B y C pero pierden con 3 semillas promediadas (receta 0.4624) y no entran al conjunto voraz; Optuna debe medir el promedio de semillas
+E-DIAG-01,2026-12-07,exp/metrica,Descomposicion del residuo del conjunto por hora y componente,A C S,,,,,,,,,,hallazgo,error minimo a 00 UTC (V 0.16) y maximo a 21 UTC (V 0.91); ~70% del MSE es intra-dia y ~25% dia x pixel; autocorrelacion a 3 h 0.3-0.5
+E-09-01,2026-12-07,exp/metrica,gcnn192_w7 + GFS de la hora de arranque del dia (00 UTC),A B,,,,,,,,,,descartar,-0.008 en A y -0.011 en B: la entrada constante por dia deja memorizar el residuo de cada dia de entrenamiento
+E-DIAG-02,2026-12-07,exp/metrica,WRF menos GFS interpolado por mes (RH),train,,,,,,,,,,hallazgo,feb-abr +2; may -1.9; jun 1a quincena -7.3 y 2a -2.5; v5 en test jul -5.0 ago -1.6: depende del regimen no de la estacion

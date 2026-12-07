@@ -153,6 +153,14 @@ CONFIGS.update({
     "cnn320_opt": spec("corrected", "cnn", 320, 13, 13, lr=1e-3, wd=1.1e-6, offsets=W7),
 })
 EIGHTH_ROUND = ["gcnn320_opt", "gcnn384_opt", "cnn320_opt"]
+# El error crece desde ~0,16 a las 00 UTC hasta ~0,9 a las 21 UTC (viento): la corrida diaria evoluciona por
+# su cuenta desde el arranque. Se agrega el GFS de la hora de arranque, o de las 8 horas sinopticas del dia.
+DIA = (100, 103, 106, 109, 112, 115, 118, 121)
+CONFIGS.update({
+    "gcnn192_w7_ini": spec("corrected", "global_cnn", 192, 18, 25, offsets=(100,) + W7),
+    "gcnn192_w7_dia": spec("corrected", "global_cnn", 192, 18, 25, offsets=DIA + W7),
+})
+NINTH_ROUND = ["gcnn192_w7_ini", "gcnn192_w7_dia"]
 RIDGE_TRAIL = 30
 
 LOG = None
@@ -166,11 +174,18 @@ def log(message="", end="\n"):
 
 
 def offset_indices(times, offsets):
-    """Indices de las horas t+offset; si falta una hora se repite la propia (como window_indices)."""
+    """Indices de las horas t+offset; si falta una hora se repite la propia (como window_indices).
+
+    Un offset >= 100 es una hora fija del mismo dia (100 = 00 UTC, 121 = 21 UTC): el WRF arranca cada dia a
+    las 00 UTC, asi que el estado de arranque y el resto del dia de GFS describen la corrida completa.
+    """
     dates = [datetime.strptime(str(t), "%Y%m%d%H") for t in times]
     position = {date: i for i, date in enumerate(dates)}
-    shifts = [timedelta(hours=o) for o in offsets]
-    return np.array([[position.get(date + shift, i) for shift in shifts]
+
+    def target(date, o):
+        return date.replace(hour=o - 100) if o >= 100 else date + timedelta(hours=o)
+
+    return np.array([[position.get(target(date, o), i) for o in offsets]
                      for i, date in enumerate(dates)], dtype=np.int64)
 
 

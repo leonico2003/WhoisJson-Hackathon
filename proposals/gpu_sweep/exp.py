@@ -178,6 +178,10 @@ CONFIGS.update({
     "gcnn192_w7_n05": spec("corrected", "global_cnn", 192, 18, 25, offsets=W7, noise=0.05),
     "gcnn192_w7_n15": spec("corrected", "global_cnn", 192, 18, 25, offsets=W7, noise=0.15),
     "cnn192_w7_n10": spec("corrected", "cnn", 192, 18, 25, offsets=W7, noise=0.10),
+    "gcnn192_w7_n25": spec("corrected", "global_cnn", 192, 18, 25, offsets=W7, noise=0.25),
+    "gcnn192_w7_n40": spec("corrected", "global_cnn", 192, 18, 25, offsets=W7, noise=0.40),
+    "cnn192_w7_n25": spec("corrected", "cnn", 192, 18, 25, offsets=W7, noise=0.25),
+    "gcnn192_w13_n25": spec("corrected", "global_cnn", 192, 18, 25, offsets=W13, noise=0.25),
 })
 CONFIGS.update({
     "gcnn192_w7_met": spec("corrected", "global_cnn", 192, 18, 25, offsets=W7, loss="metrica"),

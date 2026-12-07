@@ -38,3 +38,10 @@ runs/familias/familias.npz --campo mezcla --salida runs/hiroshi_alumno/v2`) y de
   conjunto: descartado. Para una próxima búsqueda, el objetivo tiene que ser el promedio de varias semillas.
 - Recomendado para Kaggle: **v5_hiroshiAlumno_alumnos8_ridge** (est. ≈ 0,518); respaldo v4 (≈ 0,516).
   Ambos validados contra sample_submission (harness/herramientas/validar_envio.py).
+
+## Para retomar después de reiniciar
+- Envío en curso: v5 (anotar el score público en harness/seguimiento/envios.csv).
+- Plan priorizado: harness/analisis/SIGUIENTES_PASOS.md (primero: predicciones de Hiroshi en los cortes
+  para mezclar por variable; después ventana larga / modelo por día de corrida).
+- No queda nada corriendo. Artefactos locales (no versionados) en runs/: alumno/, hiroshi_alumno/v3,
+  ridge_th_final, envios/, busqueda/.

@@ -17,7 +17,6 @@ __pycache__/
 .venv/
 venv/
 runs/
-models/joaquin/*.pt
 models/analog_rh.pt
 .ai/
 

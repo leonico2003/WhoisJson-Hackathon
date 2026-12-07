@@ -23,9 +23,9 @@ Transforma las salidas de 3 km de `[RH, T, U, V]` e incertidumbre del ensamble e
 
 Hiroshi aporta 33 redes fp16, seis modelos LightGBM y un predictor de humedad por análogos. Joaquín aporta ocho CNN-192, ocho CNN-192 con modulación global por hora y una ridge con corrección horaria. El peso exterior es 0,5 para cada familia. La dispersión mostrada en la interfaz corresponde a las familias neuronales de Hiroshi.
 
-El equipo reportó 0,50491 y 0,50429 públicos, respectivamente, para las dos entradas individuales. El score de esta mezcla queda pendiente. La comprobación con los pesos disponibles cubrió 646.800 IDs en una RTX 4060. El RMSE respecto al ZIP de referencia fue 0,000340 puntos de RH, 0,000152 K y 0,000190 / 0,000179 m/s en U/V.
+El equipo reportó 0,50491 y 0,50429 públicos, respectivamente, para las dos entradas individuales. La mezcla obtuvo 0,51211 en el leaderboard público. La comprobación con los pesos disponibles cubrió 646.800 IDs en una RTX 4060. El RMSE respecto al ZIP de referencia fue 0,000340 puntos de RH, 0,000152 K y 0,000190 / 0,000179 m/s en U/V.
 
-Los pesos adicionales y la reconstrucción del banco local se describen en [models/README.md](models/README.md). En la copia local de integración ya están instalados. La competencia reserva la data oficial para los participantes. [Reglas](https://www.kaggle.com/competitions/hackathon-ia-pucp-2026/rules)
+Los pesos de ambos modelos están en `models/` ([detalle](models/README.md)). El banco de análogos se reconstruye en cada máquina (paso 3 de la instalación) porque contiene filas de la data oficial, que las reglas no permiten redistribuir. [Reglas](https://www.kaggle.com/competitions/hackathon-ia-pucp-2026/rules)
 
 ## Instalación y ejecución rápida
 
@@ -36,34 +36,47 @@ source .venv/bin/activate      # En Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-### 2. Descargar la data oficial (necesario `data/static.npz` para el producto y `train/test` para re-entrenar)
+### 2. Descargar la data oficial en `data/`
 ```bash
 kaggle competitions download -c hackathon-ia-pucp-2026
 unzip hackathon-ia-pucp-2026.zip -d data/
 ```
 
-### 3. Ejecutar el producto web (`AndesAlerta 3km` — FastAPI + Frontend)
+### 3. Reconstruir el banco de análogos
+```bash
+python -m train.preparar_analogos --data data --modelos models
+```
+Se hace una sola vez. Crea `models/analog_rh.pt`, que usa el predictor de humedad. No está en el repositorio porque contiene filas de la data oficial.
+
+### 4. Ejecutar el producto web (`AndesAlerta 3km` — FastAPI + Frontend)
 ```bash
 uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 Abre en tu navegador **`http://127.0.0.1:8000`** (documentación de la API en `/docs`).
 
-### 4. (Opcional) Ejecutar el script CLI de alerta de heladas
+### 5. (Opcional) Ejecutar el script CLI de alerta de heladas
 ```bash
 python app/ejemplo_producto.py --horas 24
 ```
 Genera el mapa de heladas en `app/salidas/alerta_heladas.png` usando exactamente el mismo motor `app/predictor.py` y los pesos de `models/`.
 
-### 5. Entrenamiento y verificación
+### 6. Regenerar el submission o reentrenar
 
-En el equipo de Joaquín, desde esta carpeta en CMD:
+Con los pesos de `models/`, este comando genera `submission.csv` y `submission.zip` en la carpeta de salida. Sin GPU, agrega `--device cpu`.
 
-```cmd
-gpu.cmd verificar
-gpu.cmd entrenar
+```bash
+python -m train.verificar_mezcla --data data --modelos models --salida runs/verificacion
 ```
 
-El primer comando usa los pesos existentes. El segundo ejecuta `train/submission_notebook.ipynb` sobre los datos oficiales, entrena ambos modelos desde cero y guarda `registro.log`, `estado.json`, el notebook ejecutado, `models/`, `paridad.json` y `submission.csv/.zip` en una carpeta nueva de `runs/`. Con otro equipo se puede usar `python -m train.correr_entrega --data RUTA` con PyTorch CUDA. Para servir una corrida concreta, configura `MODELS_DIR` con su carpeta de pesos y `DATA_DIR` con los datos oficiales antes de iniciar la app.
+Para entrenar ambos modelos desde cero con la data oficial (requiere PyTorch con CUDA):
+
+```bash
+python -m train.correr_entrega --data data
+```
+
+Este comando ejecuta `train/submission_notebook.ipynb` y guarda `registro.log`, `estado.json`, el notebook ejecutado, `models/`, `paridad.json` y `submission.csv/.zip` en una carpeta nueva de `runs/`. El resultado es equivalente al de los pesos guardados, pero no idéntico, porque el entrenamiento en GPU no es determinista. Para servir una corrida concreta, configura `MODELS_DIR` con su carpeta de pesos y `DATA_DIR` con los datos oficiales antes de iniciar la app.
+
+`gpu.cmd` es el atajo que se usó en la máquina de Joaquín y apunta a rutas de esa máquina.
 
 ## Estructura del repositorio
 

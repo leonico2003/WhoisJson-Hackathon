@@ -42,6 +42,9 @@ def main():
     for c in nb.cells:
         if c.cell_type == "code":
             c.outputs = []
+            # El último bloque fuera de muestra debe cubrir las horas agregadas; si no, su predicción queda en 0
+            # y contamina pix_bias_mj y el apilado de U, V.
+            c.source = c.source.replace('"2024-05-11 00:00", "2024-06-30 23:00"', '"2024-05-11 00:00", "2024-08-31 23:00"')
     os.environ.update(REPO_DIR=str(raiz), DATA_DIR=str(a.data.resolve()), SALIDA_ENTREGA=str(a.salida.resolve()),
                       MAESTRO=str(a.maestro.resolve()), CAMPO=a.campo, PYTHONUNBUFFERED="1")
     a.salida.parent.mkdir(parents=True, exist_ok=True)

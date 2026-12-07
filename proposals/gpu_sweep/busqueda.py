@@ -45,12 +45,12 @@ def main():
 
     def objective(trial):
         config = spec("corrected", a.arch,
-                      trial.suggest_categorical("width", [128, 192, 256]),
-                      trial.suggest_int("epochs", 12, 30), 25,
-                      lr=trial.suggest_float("lr", 5e-4, 4e-3, log=True),
-                      wd=trial.suggest_float("wd", 1e-5, 5e-2, log=True),
+                      trial.suggest_categorical("width", [320, 384, 448, 512]),
+                      trial.suggest_int("epochs", 10, 16), 25,
+                      lr=trial.suggest_float("lr", 7e-4, 1.6e-3, log=True),
+                      wd=trial.suggest_float("wd", 1e-7, 1e-4, log=True),
                       offsets=W7,
-                      recency=trial.suggest_categorical("recency", [0, 30, 60, 120]))
+                      recency=0)
         config["schedule"] = config["epochs"]
         values = []
         for step, (name, (fold, scored, truth)) in enumerate(prepared.items()):
@@ -66,8 +66,8 @@ def main():
                                 storage=f"sqlite:///{(a.salida / 'estudio.db').as_posix()}", load_if_exists=True,
                                 sampler=optuna.samplers.TPESampler(seed=0))
     if len(study.trials) == 0:
-        # Punto de partida: la receta actual con la ventana nueva.
-        study.enqueue_trial({"width": 192, "epochs": 18, "lr": 2e-3, "wd": 1e-4, "recency": 0})
+        # Punto de partida: el mejor ensayo del estudio anterior.
+        study.enqueue_trial({"width": 320, "epochs": 13, "lr": 1e-3, "wd": 1.1e-6})
     study.optimize(objective, n_trials=a.pruebas)
     best = {"valor": study.best_value, "params": study.best_params}
     (a.salida / "mejor.json").write_text(json.dumps(best, indent=2), encoding="utf-8")

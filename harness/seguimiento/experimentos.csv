@@ -25,3 +25,10 @@ E-ENS-02,2026-12-08,exp/metrica,Conjunto voraz con ridge_th: gcnn192_w7 ema + ri
 E-07-01,2026-12-08,exp/metrica,ridge_th en nuestros cortes,A B C S,,,,,0.4317,,,,,miembro del conjunto,cocientes 0.401 0.459 0.647 0.766
 E-07-02,2026-12-08,exp/metrica,unet96_w7,A B C S,,,,,0.4578,,,,,descartar,no entra al conjunto voraz
 E-07-03,2026-12-08,exp/metrica,dunet32_w7,A B C S,,,,,0.4397,,,,,descartar,
+E-HST-01,2026-12-07,exp/metrica,Familia Hiroshi reentrenada con horas de test pseudo-etiquetadas (v2),test,,,,,,,,,,descartar,T corrida +4.43 K: bloque OOF3 terminaba el 30 jun y las horas jul-ago quedaban con prediccion 0 en pix_bias_mj y en el apilado U V; corregido en hiroshi_alumno.py (v3)
+E-HST-02,2026-12-07,exp/metrica,Familia Hiroshi reentrenada con pseudo-etiquetas (bloque OOF corregido),test,,,,,,,,,,candidato v5,dif vs Hiroshi [0.040 0.057 0.090 0.100] sesgo ~0; sin validacion propia: ganancia supuesta igual a la medida en la otra familia
+E-OPT-01,2026-12-07,exp/metrica,Optuna estudio a (incluye peso a lo reciente tau 120),B C sem 0,,,,,,,,,,descartar,4 de 4 ensayos con tau 120 pierden (0.430-0.442 vs 0.4486)
+E-OPT-02,2026-12-07,exp/metrica,Optuna estudio b (ancho 160-256 epocas 14-30),B C sem 0,,,,,,,,,,ver c,mejor 0.4493 (256/14 ep/lr 1.1e-3) vs receta 0.4448 en el mismo estudio; optimo en el borde
+E-OPT-03,2026-12-07,exp/metrica,Optuna estudio c (ancho 224-320 epocas 8-18),B C sem 0,,,,,,,,,,ver d,mejor 0.4551 (320/13 ep/lr 1e-3/wd 1e-6)
+E-OPT-04,2026-12-07,exp/metrica,Optuna estudio d (ancho 320-512),B C sem 0,,,,,,,,,,meseta,320 0.4553; 384 0.4553; 512 0.4510 y 3x mas lento
+E-OPT-05,2026-12-07,exp/metrica,Confirmacion gcnn320_opt / gcnn384_opt / cnn320_opt (4 cortes x 3 semillas),A B C S,,,,,0.4554 / 0.4592 / 0.4557,,,,,descartar,ganan con 1 semilla en B y C pero pierden con 3 semillas promediadas (receta 0.4624) y no entran al conjunto voraz; Optuna debe medir el promedio de semillas

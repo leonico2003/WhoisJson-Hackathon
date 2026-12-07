@@ -30,3 +30,11 @@ runs/familias/familias.npz --campo mezcla --salida runs/hiroshi_alumno/v2`) y de
 | v4_hiroshi_alumnos8_ridge | Hiroshi 0,5 + alumnos gcnn192_w7 (8) + cnn192_w7 (8) + gcnn192_w5 (4) + ridge_th, 0,125 c/u | ≈ 0,516 |
 | v3_hiroshi_alumno_ridge | Hiroshi 0,5 + alumno v1 0,375 + ridge_th 0,125 | ≈ 0,515 |
 | v1_hiroshi_alumno | Hiroshi 0,5 + alumno v1 0,5 | ≈ 0,514 |
+
+## Cierre de la tanda 07-dic (mañana)
+- Hiroshi reentrenado con pseudo-etiquetas (runs/hiroshi_alumno/v3): corregido el bloque fuera de muestra
+  que dejaba T corrida +4.4 K en la primera corrida.
+- Optuna (4 estudios) mejora una semilla sola (+0.010 en B y C) pero no el promedio de 3 semillas ni el
+  conjunto: descartado. Para una próxima búsqueda, el objetivo tiene que ser el promedio de varias semillas.
+- Recomendado para Kaggle: **v5_hiroshiAlumno_alumnos8_ridge** (est. ≈ 0,518); respaldo v4 (≈ 0,516).
+  Ambos validados contra sample_submission (harness/herramientas/validar_envio.py).

@@ -143,6 +143,16 @@ CONFIGS.update({
     "gcnn256_w7": spec("corrected", "global_cnn", 256, 18, 25, offsets=W7),
 })
 SEVENTH_ROUND = ["ridge_th", "unet96_w7", "dunet32_w7", "gcnn256_w7"]
+# Mejor punto de la búsqueda con Optuna (cortes B y C): más ancha, menos épocas, lr y wd más bajos, y el
+# ciclo de lr completo dentro de las épocas.
+CONFIGS.update({
+    "gcnn256_opt": spec("corrected", "global_cnn", 256, 14, 14, lr=1.1e-3, wd=2e-5, offsets=W7),
+    "gcnn320_opt": spec("corrected", "global_cnn", 320, 13, 13, lr=1e-3, wd=1.1e-6, offsets=W7),
+    "gcnn384_opt": spec("corrected", "global_cnn", 384, 13, 13, lr=1.1e-3, wd=6e-5, offsets=W7),
+    # Misma lección llevada a la red sin rama global, para diversidad en el conjunto.
+    "cnn320_opt": spec("corrected", "cnn", 320, 13, 13, lr=1e-3, wd=1.1e-6, offsets=W7),
+})
+EIGHTH_ROUND = ["gcnn320_opt", "gcnn384_opt", "cnn320_opt"]
 RIDGE_TRAIL = 30
 
 LOG = None

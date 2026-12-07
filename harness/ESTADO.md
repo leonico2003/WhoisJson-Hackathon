@@ -45,3 +45,19 @@ runs/familias/familias.npz --campo mezcla --salida runs/hiroshi_alumno/v2`) y de
   para mezclar por variable; después ventana larga / modelo por día de corrida).
 - No queda nada corriendo. Artefactos locales (no versionados) en runs/: alumno/, hiroshi_alumno/v3,
   ridge_th_final, envios/, busqueda/.
+
+## Retomar tras el reinicio (07-dic, tarde)
+Hallazgo: el ruido gaussiano en las entradas al entrenar es la primera regularización que mejora el conjunto
+(0,47941 → 0,48132; est. mezcla ≈ 0,5152). Las entradas extra sobreajustan (~120 días): ventanas largas,
+contexto del día y redes anchas empeoran; con ruido puede cambiar.
+
+Cola a correr, **de a un trabajo** (con dos o tres a la vez el sistema corta por memoria):
+1. Ruido fuerte (sin hacer):
+   `python -m proposals.gpu_sweep.exp --resume runs/gpu_sweep/exp-1207-003232 --configs gcnn192_w7_n25 gcnn192_w7_n40 cnn192_w7_n25 gcnn192_w13_n25`
+   Ojo: al terminar entra al paso final (ajuste completo + test), que es el que pide más memoria.
+2. Con el mejor nivel de ruido: versiones con ruido de los cuatro miembros (gcnn192_w7, cnn192_w7,
+   gcnn192, gcnn192_w5) y `python -m harness.herramientas.estimar --run runs/gpu_sweep/exp-1207-003232`.
+3. Reentrenar los alumnos con pseudo-etiquetas usando esas configuraciones con ruido
+   (`proposals/self_training/final.py`, maestro runs/familias/familias.npz:mezcla) y armar v6 con
+   `harness/herramientas/armar_envio.py` (Hiroshi v3 0,5 + alumnos con ruido + ridge_th), validar con
+   `validar_envio.py`. Solo se sube si el estimado lo justifica (sin cupo de envíos; regla: local ≥ 0,55).

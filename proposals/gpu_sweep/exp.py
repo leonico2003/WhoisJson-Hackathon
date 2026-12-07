@@ -187,6 +187,18 @@ CONFIGS.update({
     "gcnn192_w5_n15": spec("corrected", "global_cnn", 192, 18, 25, offsets=W5, noise=0.15),
     "cnn192_w7_n15": spec("corrected", "cnn", 192, 18, 25, offsets=W7, noise=0.15),
 })
+# Red por dia de corrida: un codificador compartido por hora GFS y una mezcla aprendida de los cuadros.
+DIA24 = tuple(100 + h for h in range(24))
+DIA3 = tuple(100 + h for h in range(0, 24, 3))
+CONFIGS.update({
+    "dcnn192_w7_n15": spec("corrected", "day_cnn", 192, 18, 25, offsets=W7, noise=0.15),
+    "dcnn192_d3_n15": spec("corrected", "day_cnn", 192, 18, 25, offsets=DIA3 + W7, noise=0.15),
+    "dcnn192_d24_n15": spec("corrected", "day_cnn", 192, 18, 25, offsets=DIA24 + W7, noise=0.15),
+    # El dia completo suma +0,008 dentro de day_cnn; el hibrido conserva la ventana apilada de gcnn192_w7.
+    "hgcnn192_d24_n15": spec("corrected", "day_global_cnn", 192, 18, 25, offsets=DIA24 + W7, noise=0.15),
+    "dcnn256_d24_n15": spec("corrected", "day_cnn", 256, 18, 25, offsets=DIA24 + W7, noise=0.15),
+    "dcnn192_d24_n25": spec("corrected", "day_cnn", 192, 18, 25, offsets=DIA24 + W7, noise=0.25),
+})
 CONFIGS.update({
     "gcnn192_w7_met": spec("corrected", "global_cnn", 192, 18, 25, offsets=W7, loss="metrica"),
     "cnn192_w7_met": spec("corrected", "cnn", 192, 18, 25, offsets=W7, loss="metrica"),
@@ -383,6 +395,14 @@ def build(config):
     window = len(config["offsets"])
     if config["arch"] == "global_cnn":
         return GlobalCNN(config["width"], window)
+    if config["arch"] == "day_cnn":
+        from proposals.dia_corrida.model import DayCNN
+
+        return DayCNN(config["width"], config["offsets"])
+    if config["arch"] == "day_global_cnn":
+        from proposals.dia_corrida.model import DayGlobalCNN
+
+        return DayGlobalCNN(config["width"], config["offsets"])
     if uses_ridge(config):
         return RidgeCNN(config["width"], config["arch"], ridge_input=config["ridge_input"],
                         window_size=window, ridge_base=config["base"] == "ridge")

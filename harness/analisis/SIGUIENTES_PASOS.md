@@ -39,3 +39,14 @@ Peso a semanas recientes, stacker LightGBM del residuo, suavizado del viento, U-
 ## Regla de recursos
 Un trabajo pesado a la vez (el notebook de Hiroshi ocupa ~4,5 GB; exp.py/busqueda ~3,8 GB). Con dos o tres
 en paralelo el sistema se quedó sin memoria y cortó las corridas.
+
+## Actualización 07-dic: techo medido
+- v5 en público 0,51251 (+0,0004 sobre 0,51211, contra +0,006 estimado): la validación local ya no anticipa
+  el público para mejoras chicas.
+- Cota de mezcla con 23 modelos ajustada en el mismo corte: +0,010. Los errores de familias muy distintas
+  (redes, ridge, LightGBM) se correlacionan 0,76–0,86.
+- ~25 % del ECM es un patrón diario por píxel: conocerlo llevaría el score fuera de muestra de 0,496 a 0,560,
+  pero no se predice desde el GFS del día (todas las variantes empeoran). Viene de lo que el WRF arrastra en su
+  arranque y no está en las 4 variables de entrada (suelo, nubes).
+- Conclusión: con solo RH, T, U, V del GFS como entrada, 0,55 local no es alcanzable; el margen real es
+  ~+0,01. Descartados hoy: contexto del día de corrida, familia tabular, pérdida alineada, Optuna.

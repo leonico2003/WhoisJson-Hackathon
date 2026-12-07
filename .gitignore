@@ -18,7 +18,6 @@ __pycache__/
 venv/
 runs/
 models/analog_rh.pt
-.ai/
 
 # Claves y entorno
 .env

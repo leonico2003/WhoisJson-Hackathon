@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-if not defined REPO_EQUIPO set "REPO_EQUIPO=C:\claudeskills\WhoisJson-Hackathon"
+if not defined REPO_EQUIPO set "REPO_EQUIPO=%~dp0."
 if not defined PYTHON_GPU set "PYTHON_GPU=%REPO_EQUIPO%\.venv\Scripts\python.exe"
 if not defined DATA_DIR set "DATA_DIR=%REPO_EQUIPO%\data"
 if exist "%~dp0..\..\work\python_deps\lightgbm" set "PYTHONPATH=%~dp0..\..\work\python_deps;%PYTHONPATH%"

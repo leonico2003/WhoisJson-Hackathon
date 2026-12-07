@@ -5,7 +5,7 @@ El [estado del proyecto](PROJECT_STATUS.md) reúne la configuración de entrega,
 | ID | Estado | Decisión / hipótesis | Evidencia pendiente |
 |---|---|---|---|
 | D01 | Acordado en conversación | Priorizar métrica y después prototipo | Métrica oficial |
-| D02 | Acordado en conversación | Codex en VS Code, repositorio clonado y GPU local | Entorno y acceso |
+| D02 | Acordado en conversación | VS Code, repositorio clonado y GPU local | Entorno y acceso |
 | D03 | Propuesto | Remapeo geográfico antes de baseline | Coordenadas y cobertura |
 | D04 | Propuesto | Comparar directa y residual | Ablación E02/E03 |
 | D05 | Propuesto | Encoder topográfico especializado | E05 |
@@ -18,7 +18,7 @@ Añadir fecha, responsable, commit, evidencia, alternativas y resultado cuando s
 
 ## Revisión del 27 de noviembre de 2026
 
-Responsable de la auditoría: Codex. Plantilla y notebook examinados en el commit `0831842`. Las filas D01–D09 anteriores conservan las hipótesis recibidas. Las resoluciones siguientes registran su estado tras inspeccionar los archivos locales y las fuentes primarias.
+Plantilla y notebook examinados en el commit `0831842`. Las filas D01–D09 anteriores conservan las hipótesis recibidas. Las resoluciones siguientes registran su estado tras inspeccionar los archivos locales y las fuentes primarias.
 
 | ID | Estado actual | Decisión, alternativa y fundamento | Evidencia o siguiente comprobación |
 |---|---|---|---|
@@ -277,7 +277,7 @@ Pasaron las 15 pruebas de modelo, remapeo, pérdidas, checkpoints y submission. 
 
 ## Revisión previa a la subida · 4 de diciembre de 2026
 
-Codex revisó el árbol de trabajo sobre `0831842` y consolidó la evidencia del modelo compacto seleccionado en desarrollo. Pasaron las nueve pruebas del entrenador y las seis de las propuestas. Se verificaron los hashes de los datos de la corrida final del 27 de noviembre, las columnas y el orden de los 646 800 IDs del CSV. El código actual de la app recargó ese checkpoint y reprodujo a tres decimales las 26 950 filas de las primeras 32 horas de entrada en CUDA. El error máximo tras redondear en CPU fue 0,001. El entrenador y el módulo del modelo tienen huellas de código distintas a las de la corrida histórica por los cambios posteriores.
+Se revisó el árbol de trabajo sobre `0831842` y consolidó la evidencia del modelo compacto seleccionado en desarrollo. Pasaron las nueve pruebas del entrenador y las seis de las propuestas. Se verificaron los hashes de los datos de la corrida final del 27 de noviembre, las columnas y el orden de los 646 800 IDs del CSV. El código actual de la app recargó ese checkpoint y reprodujo a tres decimales las 26 950 filas de las primeras 32 horas de entrada en CUDA. El error máximo tras redondear en CPU fue 0,001. El entrenador y el módulo del modelo tienen huellas de código distintas a las de la corrida histórica por los cambios posteriores.
 
 El cálculo de umbral de helada devolvió las dimensiones previstas. El intento de generar el PNG se detuvo en `ModuleNotFoundError: matplotlib` con el intérprete local. La inferencia de 24 ventanas preparadas tomó una mediana de 1,78 ms en la RTX 4070 Laptop, con el checkpoint cargado, calentamiento y 20 repeticiones. Quedan por comprobar la descarga real de Open-Meteo, el renderizado con las dependencias completas y la ejecución del notebook actual en Kaggle o Colab. [Estado y entregables](PROJECT_STATUS.md) · [Reporte del producto](../REPORTE_PRODUCTO.md)
 

@@ -53,11 +53,13 @@ RIDGES = ("ridge", "ridge_t", "ridge_th")
 
 
 def spec(base, arch, width, epochs, schedule, ridge_input=False, lr=2e-3, wd=1e-4, offsets=(-2, -1, 0),
-         trail=0):
+         trail=0, recency=0):
     # offsets: horas GFS relativas que ve la red; la ultima siempre es la hora que se predice.
     # trail: si es > 0, la base usa el sesgo WRF - GFS de los ultimos `trail` dias disponibles.
+    # recency: si es > 0, cada hora se muestrea con peso exp(-dias antes del fin del ajuste / recency).
     return {"base": base, "arch": arch, "width": width, "epochs": epochs, "schedule": schedule,
-            "ridge_input": ridge_input, "lr": lr, "wd": wd, "offsets": tuple(offsets), "trail": trail}
+            "ridge_input": ridge_input, "lr": lr, "wd": wd, "offsets": tuple(offsets), "trail": trail,
+            "recency": recency}
 
 
 def uses_ridge(config):
@@ -117,6 +119,30 @@ CONFIGS.update({
     "gcnn192": spec("corrected", "global_cnn", 192, 18, 25),
 })
 FOURTH_ROUND = ["ridge_th", "gcnn96", "gcnn192"]
+# Quinta tanda: horas GFS de t-3 a t+3. El test trae las 792 horas y la regresion global mejora las cuatro
+# variables con esa ventana (harness/analisis/EDA.md). La hora que se predice va al final.
+W7 = (-3, -2, -1, 1, 2, 3, 0)
+W5 = (-2, -1, 1, 2, 0)
+CONFIGS.update({
+    "gcnn192_w7": spec("corrected", "global_cnn", 192, 18, 25, offsets=W7),
+    "cnn192_w7": spec("corrected", "cnn", 192, 18, 25, offsets=W7),
+    "gcnn192_w5": spec("corrected", "global_cnn", 192, 18, 25, offsets=W5),
+})
+FIFTH_ROUND = ["gcnn192", "gcnn192_w7", "cnn192", "cnn192_w7", "gcnn192_w5"]
+# Sexta tanda: muestreo con mas peso en las semanas recientes (el test es la estacion seca que sigue a junio).
+CONFIGS.update({
+    "gcnn192_w7_r30": spec("corrected", "global_cnn", 192, 18, 25, offsets=W7, recency=30),
+    "gcnn192_w7_r60": spec("corrected", "global_cnn", 192, 18, 25, offsets=W7, recency=60),
+    "cnn192_w7_r45": spec("corrected", "cnn", 192, 18, 25, offsets=W7, recency=45),
+})
+SIXTH_ROUND = ["gcnn192_w7_r30", "gcnn192_w7_r60", "cnn192_w7_r45"]
+# Septima tanda: arquitecturas con otro sesgo inductivo y la ventana nueva, para diversidad del conjunto.
+CONFIGS.update({
+    "unet96_w7": spec("corrected", "residual_unet", 96, 18, 25, offsets=W7),
+    "dunet32_w7": spec("corrected", "deep_unet", 32, 25, 25, lr=1e-3, offsets=W7),
+    "gcnn256_w7": spec("corrected", "global_cnn", 256, 18, 25, offsets=W7),
+})
+SEVENTH_ROUND = ["ridge_th", "unet96_w7", "dunet32_w7", "gcnn256_w7"]
 RIDGE_TRAIL = 30
 
 LOG = None
@@ -353,8 +379,17 @@ def train(config, data, static, fold, seed, epochs=None):
         optimizer, max_lr=config["lr"], epochs=schedule, steps_per_epoch=steps)
     rows_t = torch.as_tensor(rows, device=data.device)
     window_t = data.window(config["offsets"])
+    recency = config.get("recency", 0)
+    if recency:
+        age = data.day[rows].max() - data.day[rows]
+        prob = np.exp(-age / recency)
+        prob = prob / prob.sum()
     for _ in range(epochs):
-        order = torch.as_tensor(rng.permutation(len(rows)), device=data.device)
+        if recency:
+            # Mismo numero de pasos por epoca; las horas recientes salen mas a menudo.
+            order = torch.as_tensor(rng.choice(len(rows), len(rows), p=prob), device=data.device)
+        else:
+            order = torch.as_tensor(rng.permutation(len(rows)), device=data.device)
         for start in range(0, len(rows), 32):
             local = order[start:start + 32]
             batch = rows_t[local]
@@ -707,6 +742,12 @@ def main():
                         help="tercera tanda: regresion con climatologia reciente y redes mas anchas (con --resume)")
     parser.add_argument("--cuarta", action="store_true",
                         help="cuarta tanda: rama global y correccion horaria del viento (con --resume)")
+    parser.add_argument("--quinta", action="store_true",
+                        help="quinta tanda: ventana de t-3 a t+3 frente a la causal (con --resume o sola)")
+    parser.add_argument("--sexta", action="store_true",
+                        help="sexta tanda: mas peso a las semanas recientes (con --resume)")
+    parser.add_argument("--septima", action="store_true",
+                        help="septima tanda: U-Net y rama global mas ancha con la ventana nueva (con --resume)")
     parser.add_argument("--evaluar-pesos", nargs="+", type=Path,
                         help="JSON con pesos fijados ({'pesos': ...}) a evaluar en los cortes de esta corrida")
     parser.add_argument("--precision-completa", action="store_true",
@@ -723,6 +764,12 @@ def main():
         args.configs = THIRD_ROUND
     if args.cuarta:
         args.configs = FOURTH_ROUND
+    if args.quinta:
+        args.configs = FIFTH_ROUND
+    if args.sexta:
+        args.configs = SIXTH_ROUND
+    if args.septima:
+        args.configs = SEVENTH_ROUND
     weight_sets = []
     for path in args.evaluar_pesos or []:
         weights = json.loads(path.read_text(encoding="utf-8"))["pesos"]

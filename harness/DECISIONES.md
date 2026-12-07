@@ -26,3 +26,22 @@ Decisión: descartar INLA/SPDE, GNN y modelos fundacionales para la métrica; se
 Prioridad: (1) ventana t−3…t+3, (2) pesos de mezcla por variable y hora, (3) adaptación estacional de RH/T,
 (4) capacidad espacial para U/V. Evidencia: ridge t−3…t+3 0,3506 frente a 0,3437 con t−2…t en 16–30 jun;
 la mitad del error de RH es sesgo de gran escala; el error de U/V se decorrela a ~12 km. Aprobó: pendiente.
+
+## D-006 · 2026-12-08 · aprobada
+Contexto: se necesita un estimado de Kaggle por corrida. Decisión: calibrar con el conjunto vigente de Joaquín
+(0,4751 local, 0,50429 público) y la mezcla (0,51211); ver `LOOP.md`. Aprobó: Alejandro.
+
+## D-007 · 2026-12-08 · aprobada
+Contexto: tanda de ventanas (A, B, C, S × 3 semillas). Decisión: adoptar t−3…t+3 en las redes de Joaquín:
+gcnn192 0,4608 → 0,4624; cnn192 0,4577 → 0,4609. Ponderar por parecido al test empeora (ridge 0,346 → 0,279) y la
+memoria de varios días no ayuda; se descartan. Aprobó: Alejandro (ciclo autónomo hasta 7:40).
+
+## D-008 · 2026-12-08 · aprobada
+Contexto: validación del auto-entrenamiento con pseudo-etiquetas (maestro gcnn192_w7 de 3 semillas, alumno con
+ajuste + bloque validado pseudo-etiquetado). Corte C: 0,4724 → 0,4762 (+0,0038); corte B: 0,4561 → 0,4592
+(+0,0031); mejoran las 4 variables en ambos. Decisión: adoptar. En el test, el maestro es la mezcla vigente
+(0,51211) en las 264 horas puntuadas. Aprobó: Alejandro (ciclo autónomo).
+
+## D-009 · 2026-12-08 · descartada
+Stacker LightGBM del residuo (calibración local). Mejora 16 may–15 jun (+0,005) pero empeora 16–30 jun con
+cualquier factor y empeora RH en ambos. La corrección aprendida no se traslada a la estación siguiente.

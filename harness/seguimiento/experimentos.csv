@@ -5,3 +5,19 @@ E-EDA-03,2026-12-07,main,Ridge global ventana t-3..t+3,C(16-30 jun),,,0.35057,,0
 E-EDA-04,2026-12-07,main,Ridge global ventana t-2..t+2,C(16-30 jun),,,0.34881,,0.34881,9.3895,0.9071,1.6529,1.6192,alternativa,
 E-EDA-05,2026-12-07,main,Ridge global ventana t-6..t+6 cada 3h,C(16-30 jun),,,0.34565,,0.34565,9.3522,0.9053,1.6737,1.6312,descartar,
 E-EDA-06,2026-12-07,main,Ridge global ventana t-12..t+12 cada 3h,C(16-30 jun),,,0.33322,,0.33322,9.5501,0.919,1.7081,1.661,descartar,
+E-EDA-07,2026-12-07,main,Ridge ventanas que respetan la corrida diaria (dentro del dia / +00 / dia completo),C(16-30 jun),,,0.35079,,0.35079,,,,,descartar,el contexto de todo el dia no mejora sobre t-3..t+3 en lineal
+E-05-01,2026-12-07,main,gcnn192 (receta actual) 3 semillas EMA,A B C S,0.4384,0.4529,0.4742,0.4776,0.4608,,,,,referencia,cocientes RH T U V 0.3824 0.4425 0.6097 0.7222
+E-05-02,2026-12-07,main,gcnn192_w7 ventana t-3..t+3,A B C S,0.4421,0.4562,0.4727,0.4787,0.4624,,,,,mantener,+0.0016; mejora RH y T; viento igual
+E-05-03,2026-12-07,main,Suavizado gaussiano del viento predicho (sigma 0.7-2),A B C,,,,,,,,,,descartar,empeora U y V en los tres cortes
+E-05-04,2026-12-08,main,cnn192 3 semillas EMA,A B C S,0.4279,0.4545,0.4765,0.4720,0.4577,,,,,referencia,cocientes 0.388 0.442 0.612 0.726
+E-05-05,2026-12-08,main,cnn192_w7 ventana t-3..t+3,A B C S,0.4354,0.4589,0.4774,0.4719,0.4609,,,,,adoptar,+0.0032
+E-05-06,2026-12-08,main,gcnn192_w5 ventana t-2..t+2,A B C S,0.4366,0.4559,0.4760,0.4775,0.4615,,,,,diversidad,entra al conjunto
+E-EDA-08,2026-12-08,main,Ridge ponderado por parecido al test (clasificador train vs test),C,,,0.27937,,0.27937,,,,,descartar,el peso se concentra en junio y se pierde data
+E-EDA-09,2026-12-08,main,Ridge con memoria GFS 72h y 7d,C,,,0.34561,,0.34561,,,,,descartar,no mejora
+E-ENS-01,2026-12-08,main,Conjunto voraz sin ridge_th (5 miembros),A B C S,0.45422,0.47089,0.48674,0.49383,0.47642,,,,,estimado Kaggle J 0.5056 mezcla 0.5128,
+E-ST-01,2026-12-08,main,Auto-entrenamiento gcnn192_w7 (pseudo-etiquetas del bloque validado),C,,,0.47619,,,,,,,adoptar,maestro 0.47241; +0.0038
+E-ST-02,2026-12-08,main,Auto-entrenamiento gcnn192_w7 (pseudo-etiquetas del bloque validado),B,,0.45924,,,,,,,,adoptar,maestro 0.45613; +0.0031
+E-STK-01,2026-12-08,main,Stacker LightGBM sobre residuo fuera de muestra de gcnn192_w7,16-30 jun,,,0.45071,,,,,,,descartar,cualquier factor empeora (1.0 -> 0.4250); empeora RH
+E-STK-02,2026-12-08,main,Stacker LightGBM sobre residuo fuera de muestra de gcnn192_w7,16 may-15 jun,0.49621,,,,,,,,,descartar,+0.005 con factor 0.5 pero no se sostiene en el corte mas reciente
+E-ST-03,2026-12-08,main,Auto-entrenamiento con pseudo-etiquetas solo en horas puntuadas (como en test),C,,,0.47712,,,,,,,adoptar,maestro 0.47255; +0.0046; mejora las 4 variables
+E-06-01,2026-12-08,main,gcnn192_w7_r30 muestreo con peso a semanas recientes (tau 30 dias),A B C,,,,,,,,,,descartar,pierde en las 6 semillas de A y B frente a gcnn192_w7; tanda cortada

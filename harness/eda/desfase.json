@@ -1,0 +1,61 @@
+{
+ "clasificador_train_vs_test_acc": 0.987,
+ "peso_medio_por_mes": {
+  "02": 0.0,
+  "03": 0.0,
+  "04": 0.0,
+  "05": 0.789,
+  "06": 3.425
+ },
+ "acc_validacion": 1.0,
+ "t-3..t+3": {
+  "lambda": 10000.0,
+  "score": 0.34643,
+  "cociente": [
+   0.5611,
+   0.4461,
+   0.7494,
+   0.8576
+  ]
+ },
+ "+ memoria 72h": {
+  "lambda": 10000.0,
+  "score": 0.34561,
+  "cociente": [
+   0.5608,
+   0.4427,
+   0.7574,
+   0.8566
+  ]
+ },
+ "+ memoria 72h + 7d": {
+  "lambda": 30000.0,
+  "score": 0.34038,
+  "cociente": [
+   0.5708,
+   0.4552,
+   0.7565,
+   0.856
+  ]
+ },
+ "t-3..t+3 ponderado por desfase": {
+  "lambda": 3000.0,
+  "score": 0.27937,
+  "cociente": [
+   0.643,
+   0.5096,
+   0.8368,
+   0.8931
+  ]
+ },
+ "+ memoria 72h ponderado": {
+  "lambda": 3000.0,
+  "score": 0.28005,
+  "cociente": [
+   0.64,
+   0.509,
+   0.8365,
+   0.8944
+  ]
+ }
+}

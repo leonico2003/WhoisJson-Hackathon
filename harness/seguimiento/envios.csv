@@ -2,3 +2,5 @@ fecha,archivo,sha256,commit,descripcion,score_local,score_publico,aprobo
 2026-12-06,hiroshi_exp21_22c.zip,,9372a0c,Exp-21-22C Hiroshi,0.4833,0.50491,equipo
 2026-12-06,final-1206-1510/submission.zip,,c3bb613,FiLM/CNN-192 + ridge_th Joaquin,0.47512,0.50429,equipo
 2026-12-06,mezcla_50_50/submission.zip,,d8b3f39,Mezcla 50/50 de las dos anteriores,,0.51211,equipo
+2026-12-08,runs/envios/v1_hiroshi_alumno/submission.zip,bac4b935822f7640ce723ee4921dfeffdc6f8e7c294db4d450a98943526e5e8e,local,Hiroshi 0.5 + alumno v1 (gcnn192_w7 y cnn192_w7 x4 semillas con pseudo-etiquetas de la mezcla),est. 0.514,,pendiente
+2026-12-08,runs/envios/v2_tercios/submission.zip,0d8055600141d36cf782de43e39b7959a4fd98397887ed3ee299daa9edacfb42,local,Hiroshi + Joaquin + alumno v1 (1/3 cada uno),est. 0.513-0.514,,pendiente

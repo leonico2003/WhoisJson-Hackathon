@@ -53,15 +53,16 @@ RIDGES = ("ridge", "ridge_t", "ridge_th")
 
 
 def spec(base, arch, width, epochs, schedule, ridge_input=False, lr=2e-3, wd=1e-4, offsets=(-2, -1, 0),
-         trail=0, recency=0, loss="mse"):
+         trail=0, recency=0, loss="mse", noise=0.0):
     # offsets: horas GFS relativas que ve la red; la ultima siempre es la hora que se predice.
     # trail: si es > 0, la base usa el sesgo WRF - GFS de los ultimos `trail` dias disponibles.
     # recency: si es > 0, cada hora se muestrea con peso exp(-dias antes del fin del ajuste / recency).
+    # noise: desvio del ruido gaussiano sumado a las entradas al entrenar, en unidades del desvio de cada variable.
     # loss: "mse" (error cuadratico escalado) o "metrica" (media por variable de la raiz del error cuadratico
     # sobre la constante oficial, como el score).
     return {"base": base, "arch": arch, "width": width, "epochs": epochs, "schedule": schedule,
             "ridge_input": ridge_input, "lr": lr, "wd": wd, "offsets": tuple(offsets), "trail": trail,
-            "recency": recency, "loss": loss}
+            "recency": recency, "loss": loss, "noise": noise}
 
 
 def uses_ridge(config):
@@ -163,6 +164,21 @@ CONFIGS.update({
     "gcnn192_w7_dia": spec("corrected", "global_cnn", 192, 18, 25, offsets=DIA + W7),
 })
 NINTH_ROUND = ["gcnn192_w7_ini", "gcnn192_w7_dia"]
+# Ventanas deslizantes mas largas (sin rasgos constantes por dia, que dejan memorizar cada dia).
+W13 = tuple(o for o in range(-6, 7) if o) + (0,)
+W25 = tuple(o for o in range(-12, 13) if o) + (0,)
+W13S = (-6, -4, -3, -2, -1, 1, 2, 3, 4, 6, 0)
+CONFIGS.update({
+    "gcnn192_w13": spec("corrected", "global_cnn", 192, 18, 25, offsets=W13),
+    "gcnn192_w25": spec("corrected", "global_cnn", 192, 18, 25, offsets=W25),
+    "cnn192_w13": spec("corrected", "cnn", 192, 18, 25, offsets=W13),
+})
+# Las entradas extra sobreajustan (~120 dias): se prueba regularizar con ruido en las entradas.
+CONFIGS.update({
+    "gcnn192_w7_n05": spec("corrected", "global_cnn", 192, 18, 25, offsets=W7, noise=0.05),
+    "gcnn192_w7_n15": spec("corrected", "global_cnn", 192, 18, 25, offsets=W7, noise=0.15),
+    "cnn192_w7_n10": spec("corrected", "cnn", 192, 18, 25, offsets=W7, noise=0.10),
+})
 CONFIGS.update({
     "gcnn192_w7_met": spec("corrected", "global_cnn", 192, 18, 25, offsets=W7, loss="metrica"),
     "cnn192_w7_met": spec("corrected", "cnn", 192, 18, 25, offsets=W7, loss="metrica"),
@@ -426,6 +442,8 @@ def train(config, data, static, fold, seed, epochs=None):
             local = order[start:start + 32]
             batch = rows_t[local]
             windows = data.x_t[window_t[batch]]
+            if config.get("noise", 0.0):
+                windows = windows + torch.randn_like(windows) * (config["noise"] * model.x_std.float())
             if ridge:
                 # Correccion global fuera de muestra: la red no ve el ajuste de sus propias filas.
                 pred = model(windows, data.hours_t[batch], fold["oof"][local])

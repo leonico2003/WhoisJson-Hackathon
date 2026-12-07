@@ -53,6 +53,7 @@ runs/familias/familias.npz --campo mezcla --salida runs/hiroshi_alumno/v2`) y de
 - **v6_hiroshiAlumno_alumnosRuido_ridge** armado y validado (est. ≈ 0,519, unas milésimas sobre v5). No se
   sube: no llega al umbral acordado (local ≥ 0,55) y v5 mostró que mejoras de este tamaño casi no se ven en
   el público (+0,0004 contra +0,006 estimado). Queda como candidato si el grupo quiere usar un envío.
-- En curso: validación de dos rondas de pseudo-etiquetas con gcnn192_w7_n15 en C y B
-  (`proposals/self_training/validar.py --rondas 2 --solo-puntuadas`, salida runs/self_training/ruido_2rondas).
-- Siguiente: si la segunda ronda suma en ambos cortes, reentrenar alumnos con maestro = v6 y armar v7.
+- Segunda ronda de pseudo-etiquetas con ruido: C +0,0011, B −0,0005 → descartada (E-ST-05). Con ruido, la
+  primera ronda suma menos que antes (+0,002 frente a +0,0046): el ruido y las pseudo-etiquetas regularizan lo
+  mismo. Promediar maestro y alumno da +0,001 más en ambos cortes; demasiado chico para verse en el público.
+- No queda nada corriendo. Con el techo medido (~+0,01 sobre 0,512), no hay en la cola nada que acerque a 0,55.

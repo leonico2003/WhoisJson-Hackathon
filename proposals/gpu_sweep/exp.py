@@ -53,13 +53,15 @@ RIDGES = ("ridge", "ridge_t", "ridge_th")
 
 
 def spec(base, arch, width, epochs, schedule, ridge_input=False, lr=2e-3, wd=1e-4, offsets=(-2, -1, 0),
-         trail=0, recency=0):
+         trail=0, recency=0, loss="mse"):
     # offsets: horas GFS relativas que ve la red; la ultima siempre es la hora que se predice.
     # trail: si es > 0, la base usa el sesgo WRF - GFS de los ultimos `trail` dias disponibles.
     # recency: si es > 0, cada hora se muestrea con peso exp(-dias antes del fin del ajuste / recency).
+    # loss: "mse" (error cuadratico escalado) o "metrica" (media por variable de la raiz del error cuadratico
+    # sobre la constante oficial, como el score).
     return {"base": base, "arch": arch, "width": width, "epochs": epochs, "schedule": schedule,
             "ridge_input": ridge_input, "lr": lr, "wd": wd, "offsets": tuple(offsets), "trail": trail,
-            "recency": recency}
+            "recency": recency, "loss": loss}
 
 
 def uses_ridge(config):
@@ -161,6 +163,10 @@ CONFIGS.update({
     "gcnn192_w7_dia": spec("corrected", "global_cnn", 192, 18, 25, offsets=DIA + W7),
 })
 NINTH_ROUND = ["gcnn192_w7_ini", "gcnn192_w7_dia"]
+CONFIGS.update({
+    "gcnn192_w7_met": spec("corrected", "global_cnn", 192, 18, 25, offsets=W7, loss="metrica"),
+    "cnn192_w7_met": spec("corrected", "cnn", 192, 18, 25, offsets=W7, loss="metrica"),
+})
 RIDGE_TRAIL = 30
 
 LOG = None
@@ -403,6 +409,7 @@ def train(config, data, static, fold, seed, epochs=None):
     scheduler = torch.optim.lr_scheduler.OneCycleLR(
         optimizer, max_lr=config["lr"], epochs=schedule, steps_per_epoch=steps)
     rows_t = torch.as_tensor(rows, device=data.device)
+    official_t = torch.as_tensor(OFFICIAL, dtype=torch.float32, device=data.device)
     window_t = data.window(config["offsets"])
     recency = config.get("recency", 0)
     if recency:
@@ -427,7 +434,10 @@ def train(config, data, static, fold, seed, epochs=None):
             if trail:
                 gaps = torch.randint(2, 36, (len(batch),), generator=generator).to(data.device)
                 pred = pred + fold["trailing"].window(data.day_t[batch], data.hours_t[batch], gaps, trail)[0]
-            loss = ((pred - data.y_t[batch]) / model.y_scale).square().mean()
+            if config.get("loss", "mse") == "metrica":
+                loss = ((pred - data.y_t[batch]) / official_t).square().mean(dim=(0, 1, 2)).add(1e-8).sqrt().mean()
+            else:
+                loss = ((pred - data.y_t[batch]) / model.y_scale).square().mean()
             optimizer.zero_grad(set_to_none=True)
             loss.backward()
             optimizer.step()

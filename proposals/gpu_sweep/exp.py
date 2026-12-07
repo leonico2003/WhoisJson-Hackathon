@@ -198,6 +198,9 @@ CONFIGS.update({
     "hgcnn192_d24_n15": spec("corrected", "day_global_cnn", 192, 18, 25, offsets=DIA24 + W7, noise=0.15),
     "dcnn256_d24_n15": spec("corrected", "day_cnn", 256, 18, 25, offsets=DIA24 + W7, noise=0.15),
     "dcnn192_d24_n25": spec("corrected", "day_cnn", 192, 18, 25, offsets=DIA24 + W7, noise=0.25),
+    # 256 gana a 192 en los cuatro cortes: se sigue subiendo el ancho.
+    "dcnn320_d24_n15": spec("corrected", "day_cnn", 320, 18, 25, offsets=DIA24 + W7, noise=0.15),
+    "hgcnn256_d24_n15": spec("corrected", "day_global_cnn", 256, 18, 25, offsets=DIA24 + W7, noise=0.15),
 })
 CONFIGS.update({
     "gcnn192_w7_met": spec("corrected", "global_cnn", 192, 18, 25, offsets=W7, loss="metrica"),

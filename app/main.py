@@ -30,7 +30,7 @@ STATIC_DIR = APP_DIR / "static"
 app = FastAPI(
     title="AndesAlerta 3km · Downscaling Climático Cordillera Blanca",
     version="1.0.0",
-    description="API de alerta temprana municipal a 3 km sobre la Cordillera Blanca usando el ensamble ganador de Kaggle (0.50491 LB).",
+    description="Pronóstico municipal a 3 km con la mezcla fija de Hiroshi y Joaquín.",
 )
 
 _lock = threading.Lock()
@@ -79,10 +79,10 @@ def api_status():
     return {
         "app_name": "AndesAlerta 3km",
         "model_version": pred.cfg["version"],
-        "kaggle_public_lb": 0.50491,
-        "val_score_jun": pred.cfg["val_score_jun_ref"],
+        "kaggle_public_lb": None,
+        "val_score_jun": None,
         "models_size_mb": round(pred.total_mb, 2),
-        "dl_models": sum(len(v) for v in pred.cfg["models"].values()),
+        "dl_models": sum(len(v) for v in pred.cfg["models"].values()) + len(pred.joaquin) - 1,
         "trees": len(pred.cfg["trees"]),
         "device": fc["device"],
         "inference_latency_s": round(fc["latency_s"], 2),

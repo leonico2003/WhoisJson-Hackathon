@@ -33,6 +33,11 @@ from datetime import datetime, timezone
 import numpy as np
 import requests
 
+if __package__:
+    from .windowing import window_indices
+else:
+    from windowing import window_indices
+
 API = "https://api.open-meteo.com/v1/forecast"
 API_HIST = "https://historical-forecast-api.open-meteo.com/v1/forecast"
 HOURLY = "temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m"
@@ -126,11 +131,12 @@ def get_gfs_forecast(forecast_hours=48, past_hours=2, start_date=None, end_date=
 def make_windows(X, times, k=3):
     """
     Arma ventanas [t-(k-1), ..., t] como en el starter: (H, k, 17, 13, 4).
-    Las primeras horas repiten la más cercana disponible.
+    Cada retardo ausente se sustituye por el campo de la hora actual.
     """
-    idx = np.arange(len(X))
-    win = np.stack([X[np.clip(idx - (k - 1 - j), 0, None)] for j in range(k)], axis=1)
-    return win, times
+    if len(X) != len(times):
+        raise ValueError("X y times deben tener la misma cantidad de horas.")
+    indices, _ = window_indices(times, k)
+    return X[indices], times
 
 
 if __name__ == "__main__":

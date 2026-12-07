@@ -228,7 +228,7 @@ async function loadForecast() {
   slider.value = state.hourIdx;
 
   document.getElementById("statusBadge").textContent =
-    `LB 0.50491 · ${fc.meta.device.toUpperCase()} · ${fc.meta.latency_s}s · caché ${fc.meta.gfs_cache_age_h}h`;
+    `Mezcla 50/50 · ${fc.meta.device.toUpperCase()} · ${fc.meta.latency_s}s · caché ${fc.meta.gfs_cache_age_h}h`;
 
   document.getElementById("kpiTmin").textContent = `${fc.kpis.tmin_domain_c} °C`;
   document.getElementById("kpiTminSub").textContent = `Pico helada: ${fc.critical_hours.coldest_lima}`;

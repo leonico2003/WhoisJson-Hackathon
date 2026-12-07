@@ -1,9 +1,4 @@
-"""Motor de inferencia oficial de AndesAlerta 3km (Hackathon IA PUCP 2026).
-
-Carga exactamente los mismos pesos generados por `train/submission_notebook.ipynb`
-en `models/` (`Exp-21-22C-fp16-100pct`, Kaggle Public LB = 0.50491) y `data/static.npz`,
-sin depender de `train.npz`.
-"""
+"""Inferencia de la mezcla fija de AndesAlerta 3 km con los pesos del notebook de entrega."""
 from __future__ import annotations
 
 import json
@@ -12,6 +7,11 @@ import time
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
+
+from app.rasgos_hiroshi import (
+    smooth2d, local_std3, dem_laplacian, thermo_features, gfs_spatial_derivs,
+    to_logit_rh, from_logit_rh, dl_context_feats,
+)
 
 import lightgbm as lgb
 import numpy as np
@@ -27,7 +27,7 @@ except ImportError:
 VARS = ["RH", "T", "U", "V"]
 APP_DIR = Path(__file__).resolve().parent
 RAIZ = APP_DIR.parent
-MODELS_DIR = RAIZ / "models"
+MODELS_DIR = Path(os.environ.get("MODELS_DIR", RAIZ / "models"))
 STATIC_PATH = RAIZ / "data" / "static.npz"
 GFS_CACHE_PATH = APP_DIR / "gfs_cache.npz"
 FORECAST_CACHE_PATH = APP_DIR / "salidas" / "forecast_cache.npz"
@@ -251,79 +251,10 @@ def build_lags(X: np.ndarray, t) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     return W, lookup(3), lookup(6)
 
 
-def smooth2d(a: np.ndarray, k: int = 9) -> np.ndarray:
-    p = k // 2
-    ap = np.pad(a, p, mode="edge")
-    out = np.zeros_like(a, dtype=np.float32)
-    for di in range(k):
-        for dj in range(k):
-            out += ap[di:di + a.shape[0], dj:dj + a.shape[1]]
-    return out / (k * k)
-
-
-def local_std3(a: np.ndarray) -> np.ndarray:
-    ap = np.pad(a, 1, mode="edge")
-    s1 = np.zeros_like(a, dtype=np.float32)
-    s2 = np.zeros_like(a, dtype=np.float32)
-    for di in range(3):
-        for dj in range(3):
-            patch = ap[di:di + a.shape[0], dj:dj + a.shape[1]]
-            s1 += patch
-            s2 += patch * patch
-    return np.sqrt(np.maximum(s2 / 9.0 - (s1 / 9.0) ** 2, 0.0)).astype(np.float32)
-
-
-def dem_laplacian(a: np.ndarray) -> np.ndarray:
-    ap = np.pad(a, 1, mode="edge")
-    return (ap[:-2, 1:-1] + ap[2:, 1:-1] + ap[1:-1, :-2] + ap[1:-1, 2:] - 4.0 * a).astype(np.float32)
-
-
-def thermo_features(X_phys: np.ndarray) -> np.ndarray:
-    rh = np.clip(X_phys[..., 0], 0.0, 100.0)
-    t_c = X_phys[..., 1] - 273.15
-    u, v = X_phys[..., 2], X_phys[..., 3]
-    es = 6.112 * np.exp((17.67 * t_c) / np.maximum(t_c + 243.5, 1.0))
-    ea = (rh / 100.0) * es
-    vpd = np.maximum(es - ea, 0.0)
-    wspd = np.hypot(u, v)
-    return np.stack([vpd, ea, wspd], axis=-1).astype(np.float32)
-
-
-def gfs_spatial_derivs(X_phys: np.ndarray) -> np.ndarray:
-    T, U, V = X_phys[..., 1], X_phys[..., 2], X_phys[..., 3]
-    dU_dy, dU_dx = np.gradient(U, axis=(1, 2))
-    dV_dy, dV_dx = np.gradient(V, axis=(1, 2))
-    dT_dy, dT_dx = np.gradient(T, axis=(1, 2))
-    div = dU_dx - dV_dy
-    vort = dV_dx + dU_dy
-    return np.stack([div, vort, dT_dx, -dT_dy], axis=-1).astype(np.float32)
-
-
-def to_logit_rh(arr_np: np.ndarray) -> np.ndarray:
-    p = np.clip(arr_np / 100.0, 0.005, 0.995)
-    return np.log(p / (1.0 - p))
-
-
-def from_logit_rh(lgt: np.ndarray) -> np.ndarray:
-    return 100.0 / (1.0 + np.exp(-lgt))
-
-
-def dl_context_feats(pred_4d: np.ndarray) -> np.ndarray:
-    t = torch.tensor(pred_4d.transpose(0, 3, 1, 2), dtype=torch.float32)
-    m3 = F.avg_pool2d(t[:, 2:4], 3, stride=1, padding=1)
-    dT_dy, dT_dx = np.gradient(pred_4d[..., 1], axis=(1, 2))
-    extra = np.stack([
-        pred_4d[..., 0], pred_4d[..., 1], pred_4d[..., 2], pred_4d[..., 3],
-        m3[:, 0].numpy(), m3[:, 1].numpy(),
-        dT_dx.astype(np.float32), dT_dy.astype(np.float32),
-    ], axis=-1).astype(np.float32)
-    return extra.reshape(-1, 8)
-
-
 # ---------------------------------------------------------------------------
 # 3. Predictor consolidado (carga models/ una sola vez)
 # ---------------------------------------------------------------------------
-class DownscalingPredictor:
+class HiroshiPredictor:
     def __init__(self, models_dir: Path = MODELS_DIR, static_path: Path = STATIC_PATH, device: str | None = None):
         self.models_dir = Path(models_dir)
         self.static_path = Path(static_path)
@@ -389,12 +320,16 @@ class DownscalingPredictor:
         self.CRMSE_ALL = self._to_t(self.clim_rmse_trn)
 
         # Cargar árboles LightGBM
-        self.bst_dir_rh = lgb.Booster(model_file=str(self.models_dir / "lgbm_direct_RH.txt"))
+        # Git puede convertir LF a CRLF. LightGBM usa offsets en bytes entre árboles.
+        def load_tree(name):
+            return lgb.Booster(model_str=(self.models_dir / name).read_text(encoding="utf-8"))
+
+        self.bst_dir_rh = load_tree("lgbm_direct_RH.txt")
         self.bst_elev_rh = [
-            lgb.Booster(model_file=str(self.models_dir / f"elev_spec_RH_b{eb}.txt")) for eb in (0, 1, 2)
+            load_tree(f"elev_spec_RH_b{eb}.txt") for eb in (0, 1, 2)
         ]
-        self.bst_stack_u = lgb.Booster(model_file=str(self.models_dir / "lgbm_stack_U.txt"))
-        self.bst_stack_v = lgb.Booster(model_file=str(self.models_dir / "lgbm_stack_V.txt"))
+        self.bst_stack_u = load_tree("lgbm_stack_U.txt")
+        self.bst_stack_v = load_tree("lgbm_stack_V.txt")
 
         # Precomputar índice de análogos RH (desde models/analog_rh.pt, sin train.npz)
         abank = torch.load(self.models_dir / "analog_rh.pt", map_location="cpu", weights_only=False)
@@ -734,7 +669,7 @@ class DownscalingPredictor:
         cache_age_h = (time.time() - GFS_CACHE_PATH.stat().st_mtime) / 3600.0 if GFS_CACHE_PATH.exists() else 0.0
         trim = min(past_hours, max(len(X) - forecast_hours, 0)) if len(X) > forecast_hours else 0
         target_times = np.asarray(times[trim:], dtype=str)
-        sig = f"{self.cfg['version']}|{target_times[0]}|{target_times[-1]}|{len(target_times)}"
+        sig = f"{self.cfg['version']}|{self.models_dir.resolve()}|{target_times[0]}|{target_times[-1]}|{len(target_times)}"
 
         if not force_refresh and FORECAST_CACHE_PATH.exists():
             try:
@@ -769,6 +704,36 @@ class DownscalingPredictor:
         res["gfs_cache_age_h"] = round(cache_age_h, 2)
         res["from_forecast_cache"] = False
         return res
+
+
+class DownscalingPredictor(HiroshiPredictor):
+    """La app y el notebook comparten esta inferencia con pesos fijos 50/50."""
+
+    def __init__(self, models_dir=MODELS_DIR, static_path=None, device=None):
+        from app.conjunto import cargar_conjunto
+
+        static_path = static_path or Path(os.environ.get("DATA_DIR", STATIC_PATH.parent)) / "static.npz"
+        super().__init__(models_dir, static_path, device)
+        self.joaquin = cargar_conjunto(self.models_dir / "joaquin", self.device)
+        self.cfg["version"] += "+Joaquin-1510-50-50"
+        self.total_mb += sum(p.stat().st_size for p in (self.models_dir / "joaquin").glob("*.pt")) / 2**20
+
+    def predict(self, X, times, trim_prefix=0, incluir_componentes=False):
+        from app.conjunto import predecir_conjunto
+        from proposals.blend.mezclar import combinar_campos
+
+        started = time.perf_counter()
+        result = super().predict(X, times, trim_prefix)
+        inicio = trim_prefix if 0 < trim_prefix < len(X) else 0
+        j = predecir_conjunto(X, times, self.models_dir / "joaquin", self.device,
+                              modelos=self.joaquin, inicio=inicio)
+        h = result["Y"]
+        result["Y"] = combinar_campos(h, j)
+        if incluir_componentes:
+            result.update(hiroshi=h, joaquin=j)
+        self.last_latency_s = time.perf_counter() - started
+        result["latency_s"] = self.last_latency_s
+        return result
 
 
 if __name__ == "__main__":

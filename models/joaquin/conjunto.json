@@ -1,0 +1,70 @@
+[
+  {
+    "archivo": "gcnn192_ema_semilla0.pt",
+    "peso": 0.041666666666666664
+  },
+  {
+    "archivo": "gcnn192_ema_semilla17.pt",
+    "peso": 0.041666666666666664
+  },
+  {
+    "archivo": "gcnn192_ema_semilla42.pt",
+    "peso": 0.041666666666666664
+  },
+  {
+    "archivo": "gcnn192_ema_semilla7.pt",
+    "peso": 0.041666666666666664
+  },
+  {
+    "archivo": "gcnn192_ema_semilla99.pt",
+    "peso": 0.041666666666666664
+  },
+  {
+    "archivo": "gcnn192_ema_semilla1.pt",
+    "peso": 0.041666666666666664
+  },
+  {
+    "archivo": "gcnn192_ema_semilla2.pt",
+    "peso": 0.041666666666666664
+  },
+  {
+    "archivo": "gcnn192_ema_semilla3.pt",
+    "peso": 0.041666666666666664
+  },
+  {
+    "archivo": "ridge_th.pt",
+    "peso": 0.3333333333333333
+  },
+  {
+    "archivo": "cnn192_ema_semilla0.pt",
+    "peso": 0.041666666666666664
+  },
+  {
+    "archivo": "cnn192_ema_semilla17.pt",
+    "peso": 0.041666666666666664
+  },
+  {
+    "archivo": "cnn192_ema_semilla42.pt",
+    "peso": 0.041666666666666664
+  },
+  {
+    "archivo": "cnn192_ema_semilla7.pt",
+    "peso": 0.041666666666666664
+  },
+  {
+    "archivo": "cnn192_ema_semilla99.pt",
+    "peso": 0.041666666666666664
+  },
+  {
+    "archivo": "cnn192_ema_semilla1.pt",
+    "peso": 0.041666666666666664
+  },
+  {
+    "archivo": "cnn192_ema_semilla2.pt",
+    "peso": 0.041666666666666664
+  },
+  {
+    "archivo": "cnn192_ema_semilla3.pt",
+    "peso": 0.041666666666666664
+  }
+]

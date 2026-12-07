@@ -1,7 +1,4 @@
-"""Hackathon IA PUCP 2026 · Script CLI de alerta de heladas usando el modelo ganador real (`models/`).
-
-Reemplaza completamente el modelo de relleno original por `DownscalingPredictor` (`app/predictor.py`),
-con 100% de paridad respecto al notebook final de Kaggle (`Exp-21-22C-fp16-100pct`, LB 0.50491).
+"""Script de alerta de heladas usando la mezcla 50/50 del producto.
 
 Uso:
     .venv/bin/python app/ejemplo_producto.py
@@ -15,10 +12,22 @@ from pathlib import Path
 
 import numpy as np
 
-from predictor import DownscalingPredictor
-
 APP = Path(__file__).resolve().parent
 RAIZ = APP.parent
+if not __package__:
+    import sys
+    sys.path.insert(0, str(RAIZ))
+from app.predictor import DownscalingPredictor
+
+
+def predecir_cnn(Xw, times, checkpoint, device="cpu"):
+    """Punto de entrada para checkpoints individuales del entrenador CNN."""
+    from app.downscaling import load_model, predict_windows
+    from app.gfs_forecast import make_windows
+    model = load_model(checkpoint, device)
+    if Xw.ndim == 4:
+        Xw, times = make_windows(Xw, times, k=model.window_size)
+    return predict_windows(model, Xw, times)
 
 
 def alerta_heladas(Y, times, umbral_c=0.0):

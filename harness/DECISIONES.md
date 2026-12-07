@@ -19,3 +19,10 @@ carpeta del repo por defecto. No se reescribe historia. Aprobó: Alejandro.
 ## D-004 · 2026-12-07 · aprobada
 Contexto: etapa de métrica. Decisión: antes de elegir familia de modelos (grafos, INLA, MoE, fundacionales),
 hacer un EDA orientado a modelado (`analisis/EDA.md`) que diga dónde está el error restante. Aprobó: Alejandro.
+
+## D-005 · 2026-12-07 · propuesta
+Contexto: EDA (`analisis/EDA.md`). En el test no hay WRF observado, la grilla es regular y el cierre es el 8 dic.
+Decisión: descartar INLA/SPDE, GNN y modelos fundacionales para la métrica; seguir con CNN/U-Net con relieve.
+Prioridad: (1) ventana t−3…t+3, (2) pesos de mezcla por variable y hora, (3) adaptación estacional de RH/T,
+(4) capacidad espacial para U/V. Evidencia: ridge t−3…t+3 0,3506 frente a 0,3437 con t−2…t en 16–30 jun;
+la mitad del error de RH es sesgo de gran escala; el error de U/V se decorrela a ~12 km. Aprobó: pendiente.

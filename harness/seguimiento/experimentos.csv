@@ -1,1 +1,7 @@
 id,fecha,rama,descripcion,cortes,score_A,score_B,score_C,score_S,score_total,rmse_RH,rmse_T,rmse_U,rmse_V,decision,notas
+E-EDA-01,2026-12-07,main,Ridge global ventana t,C(16-30 jun),,,0.33756,,0.33756,9.612,0.9353,1.6785,1.6311,referencia,EDA lineal; lambda elegido en validacion
+E-EDA-02,2026-12-07,main,Ridge global ventana t-2..t,C(16-30 jun),,,0.34369,,0.34369,9.5129,0.9063,1.6664,1.6333,referencia,ventana actual de las redes
+E-EDA-03,2026-12-07,main,Ridge global ventana t-3..t+3,C(16-30 jun),,,0.35057,,0.35057,9.3415,0.8949,1.6539,1.6218,adoptar en redes,mejora las 4 variables
+E-EDA-04,2026-12-07,main,Ridge global ventana t-2..t+2,C(16-30 jun),,,0.34881,,0.34881,9.3895,0.9071,1.6529,1.6192,alternativa,
+E-EDA-05,2026-12-07,main,Ridge global ventana t-6..t+6 cada 3h,C(16-30 jun),,,0.34565,,0.34565,9.3522,0.9053,1.6737,1.6312,descartar,
+E-EDA-06,2026-12-07,main,Ridge global ventana t-12..t+12 cada 3h,C(16-30 jun),,,0.33322,,0.33322,9.5501,0.919,1.7081,1.661,descartar,

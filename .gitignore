@@ -22,3 +22,5 @@ models/analog_rh.pt
 # Claves y entorno
 .env
 kaggle.json
+!harness/seguimiento/*.csv
+harness/eda/*.npy

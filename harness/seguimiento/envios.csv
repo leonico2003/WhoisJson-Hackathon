@@ -1,0 +1,4 @@
+fecha,archivo,sha256,commit,descripcion,score_local,score_publico,aprobo
+2026-12-06,hiroshi_exp21_22c.zip,,9372a0c,Exp-21-22C Hiroshi,0.4833,0.50491,equipo
+2026-12-06,final-1206-1510/submission.zip,,c3bb613,FiLM/CNN-192 + ridge_th Joaquin,0.47512,0.50429,equipo
+2026-12-06,mezcla_50_50/submission.zip,,d8b3f39,Mezcla 50/50 de las dos anteriores,,0.51211,equipo

@@ -61,3 +61,5 @@ E-DIA-05,2026-12-07,exp/metrica,Hibrido: ventana t-3..t+3 apilada (gcnn192_w7) +
 E-DIA-06,2026-12-07,exp/metrica,Red por dia de corrida mas ancha (dcnn256_d24_n15),A B C S,0.4526,0.4601,0.4835,0.4864,0.4706,0.363,0.431,0.608,0.715,adoptar,mejor miembro individual (+0.0045 frente a gcnn192_w7_n15); el codificador compartido deja crecer el ancho sin sobreajustar
 E-DIA-07,2026-12-07,exp/metrica,Red por dia de corrida con ruido 0.25 (dcnn192_d24_n25),A B C S,0.4411,0.4520,0.4753,0.4735,0.4605,0.372,0.447,0.614,0.725,descartar,-0.0064 frente a n15
 E-CON-06,2026-12-07,exp/metrica,Conjunto con redes por dia de corrida (estimar),A B C S,0.4702,0.4808,0.4968,0.5055,0.4883,0.3536,0.4089,0.5842,0.7000,adoptar,0.48377 -> 0.48832; est. J 0.5175 mezcla con Hiroshi 0.5187
+E-DIA-08,2026-12-07,exp/metrica,Red por dia de corrida ancho 320 (dcnn320_d24_n15),A B C S,0.4428,0.4589,0.4827,0.4914,0.4690,0.366,0.434,0.607,0.717,descartar,-0.0016 frente a 256: el ancho satura en 256
+E-DIA-09,2026-12-07,exp/metrica,Hibrido ancho 256 (hgcnn256_d24_n15),A B C S,0.4434,0.4620,0.4859,0.4874,0.4697,0.364,0.437,0.604,0.717,neutro,igual al hibrido 192 (0.4698); conjunto 0.48857 (+0.0003)

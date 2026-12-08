@@ -53,3 +53,13 @@ pasa de 0,48132 a 0,48377 fuera de muestra. Decisión: los alumnos con pseudo-et
 ruido 0,15 y se arma v6 (misma composición que v5). Estimado ≈ 0,519 en la escala de v5 (que dio 0,51251
 público), es decir, unas milésimas de mejora: no alcanza el umbral acordado para gastar envío (local ≥ 0,55).
 Queda como candidato preparado. Aprobó: Alejandro (ciclo autónomo).
+
+## D-011 · 2026-12-07 · aprobada
+Contexto: red por día de corrida (proposals/dia_corrida). Una misma capa codifica cada hora GFS del día
+(00–23 UTC) más la ventana t−3…t+3, y una mezcla aprendida suma los cuadros. Dentro de la arquitectura, el día
+completo suma +0,008 (0,4585 → 0,4669); con ancho 256 llega a 0,4706, el mejor miembro individual (+0,0045 sobre
+gcnn192_w7_n15), y mejora los cuatro cortes. A diferencia de apilar horas como canales, crecer el contexto no
+multiplica los parámetros de entrada, por eso no sobreajusta. 320 y ruido 0,25 empeoran. Conjunto fuera de
+muestra 0,48377 → 0,48832. Decisión: alumnos con pseudo-etiquetas de dcnn256_d24, hgcnn192_d24 y dcnn192_d24 y
+envío v7 con pesos del conjunto (est. ≈ 0,5187, unas +0,003–0,004 sobre v5 en la misma escala). No llega al umbral
+de 0,55; es el candidato con más cambio de fondo si el grupo usa un envío. Aprobó: Alejandro.

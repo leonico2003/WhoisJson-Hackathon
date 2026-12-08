@@ -56,4 +56,9 @@ runs/familias/familias.npz --campo mezcla --salida runs/hiroshi_alumno/v2`) y de
 - Segunda ronda de pseudo-etiquetas con ruido: C +0,0011, B −0,0005 → descartada (E-ST-05). Con ruido, la
   primera ronda suma menos que antes (+0,002 frente a +0,0046): el ruido y las pseudo-etiquetas regularizan lo
   mismo. Promediar maestro y alumno da +0,001 más en ambos cortes; demasiado chico para verse en el público.
-- No queda nada corriendo. Con el techo medido (~+0,01 sobre 0,512), no hay en la cola nada que acerque a 0,55.
+
+## Red por día de corrida (07-dic, noche)
+- Codificador compartido por hora GFS del día + mezcla aprendida (proposals/dia_corrida, D-011): dcnn256_d24 0,4706,
+  mejor miembro; conjunto 0,48832 (est. mezcla 0,5187). Ancho satura en 256.
+- **v7_hiroshiAlumno_alumnosDia_ridge** armado y validado (runs/envios). Recomendado si se usa un envío; respaldo v6.
+- No queda nada corriendo.

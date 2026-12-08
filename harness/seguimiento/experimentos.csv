@@ -63,3 +63,4 @@ E-DIA-07,2026-12-07,exp/metrica,Red por dia de corrida con ruido 0.25 (dcnn192_d
 E-CON-06,2026-12-07,exp/metrica,Conjunto con redes por dia de corrida (estimar),A B C S,0.4702,0.4808,0.4968,0.5055,0.4883,0.3536,0.4089,0.5842,0.7000,adoptar,0.48377 -> 0.48832; est. J 0.5175 mezcla con Hiroshi 0.5187
 E-DIA-08,2026-12-07,exp/metrica,Red por dia de corrida ancho 320 (dcnn320_d24_n15),A B C S,0.4428,0.4589,0.4827,0.4914,0.4690,0.366,0.434,0.607,0.717,descartar,-0.0016 frente a 256: el ancho satura en 256
 E-DIA-09,2026-12-07,exp/metrica,Hibrido ancho 256 (hgcnn256_d24_n15),A B C S,0.4434,0.4620,0.4859,0.4874,0.4697,0.364,0.437,0.604,0.717,neutro,igual al hibrido 192 (0.4698); conjunto 0.48857 (+0.0003)
+E-MEZ-02,2026-12-07,exp/metrica,Peso de la mezcla Hiroshi / conjunto con redes por dia de corrida,C,,,0.5028,,,,,,,0.5 sigue optimo,Joaquin 0.4973 Hiroshi 0.4957; mezcla 0.4995 -> 0.5028 (+0.0033); pesos 0.40-0.55 casi iguales

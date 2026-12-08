@@ -14,13 +14,18 @@ from proposals.global_ridge.model import GlobalCNN
 
 
 class DayCNN(GlobalCNN):
-    def __init__(self, width=192, offsets=(-1, 1, 0)):
+    """profundo: cada cuadro pasa por conv + GELU + conv antes de mezclarse; sin eso, cuadro y mezcla son una
+    sola capa lineal sobre todo el dia."""
+
+    def __init__(self, width=192, offsets=(-1, 1, 0), profundo=False):
         super().__init__(width, window_size=1)
         self.architecture = "day_cnn"
         self.offsets = tuple(offsets)
         self.window_size = len(self.offsets)
         # Cuadro: 4 variables + seno/coseno de su hora UTC + distancia a la hora predicha (/12 h).
         self.frame = nn.Conv2d(7, width, 3, padding=1)
+        if profundo:
+            self.frame = nn.Sequential(self.frame, nn.GELU(), nn.Conv2d(width, width, 1))
         mix = torch.zeros(len(self.offsets), width)
         mix[-1] = 1.0
         self.mix = nn.Parameter(mix)

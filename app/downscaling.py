@@ -192,7 +192,10 @@ class DownscalingCNN(nn.Module):
         correction = self.decoder(torch.cat(inputs, dim=1))
         reference = self.reference(windows[:, -1], hours,
                                    "spatial_ridge" if self.architecture == "spatial_ridge" else self.base)
-        return reference + self.y_scale * correction.float().permute(0, 2, 3, 1)
+        return self.decode_correction(reference, correction.float().permute(0, 2, 3, 1))
+
+    def decode_correction(self, reference, correction):
+        return reference + self.y_scale * correction
 
 
 @torch.inference_mode()

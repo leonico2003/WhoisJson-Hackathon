@@ -321,7 +321,7 @@ def ridge_only(data, static, fold):
     return model.eval()
 
 
-def train(config, data, static, fold, seed, epochs=None):
+def train(config, data, static, fold, seed, epochs=None, *, model_factory=build, auxiliary_loss=None):
     epochs = config["epochs"] if epochs is None else epochs
     schedule = max(config["schedule"], epochs)
     random.seed(seed)
@@ -329,7 +329,7 @@ def train(config, data, static, fold, seed, epochs=None):
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     rows = fold["rows"]
-    model = build(config)
+    model = model_factory(config)
     model.set_preprocessing(static, data.x[rows], data.y[rows], data.hours[rows])
     if isinstance(model, GlobalCNN):
         model.set_modes(data.x[rows], data.hours[rows])
@@ -367,7 +367,10 @@ def train(config, data, static, fold, seed, epochs=None):
             if trail:
                 gaps = torch.randint(2, 36, (len(batch),), generator=generator).to(data.device)
                 pred = pred + fold["trailing"].window(data.day_t[batch], data.hours_t[batch], gaps, trail)[0]
-            loss = ((pred - data.y_t[batch]) / model.y_scale).square().mean()
+            target = data.y_t[batch]
+            loss = ((pred - target) / model.y_scale).square().mean()
+            if auxiliary_loss is not None:
+                loss = loss + auxiliary_loss(model, pred, target)
             optimizer.zero_grad(set_to_none=True)
             loss.backward()
             optimizer.step()

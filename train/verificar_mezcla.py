@@ -30,10 +30,15 @@ def exportar(data, modelos, out, device="cuda", referencias=None):
     predictor = DownscalingPredictor(modelos, data / "static.npz", device)
     outputs = {key: np.empty((len(sample), 4), dtype=np.float64)
                for key in ("mezcla", "hiroshi", "joaquin")}
-    # Los seis pasos anteriores cubren todos los retardos del predictor de Hiroshi.
+    # Conservar el contexto de cada ventana también en los límites de los bloques.
+    offsets = [offset for model, _ in predictor.joaquin for offset in getattr(model, "offsets", (-2, -1, 0))]
+    past = max(6, -min(offsets))
+    future = max(0, max(offsets))
     for start in range(0, len(times), 64):
-        stop, context = min(start + 64, len(times)), max(0, start - 6)
-        r = predictor.predict(x[context:stop], times[context:stop], start-context, incluir_componentes=True)
+        stop = min(start + 64, len(times))
+        context = max(0, start - past)
+        end = min(stop + future, len(times))
+        r = predictor.predict(x[context:end], times[context:end], start-context, incluir_componentes=True)
         use = (ti >= start) & (ti < stop)
         for key, field in (("mezcla", "Y"), ("hiroshi", "hiroshi"), ("joaquin", "joaquin")):
             vals = r[field][ti[use]-start, ri[use], ci[use]]

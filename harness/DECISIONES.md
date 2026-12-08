@@ -26,3 +26,5 @@ Decisión: descartar INLA/SPDE, GNN y modelos fundacionales para la métrica; se
 Prioridad: (1) ventana t−3…t+3, (2) pesos de mezcla por variable y hora, (3) adaptación estacional de RH/T,
 (4) capacidad espacial para U/V. Evidencia: ridge t−3…t+3 0,3506 frente a 0,3437 con t−2…t en 16–30 jun;
 la mitad del error de RH es sesgo de gran escala; el error de U/V se decorrela a ~12 km. Aprobó: pendiente.
+
+Las decisiones D-006 a D-016 se encuentran en [avances del modelo](../avances%20modelo/seguimiento/DECISIONES.md).

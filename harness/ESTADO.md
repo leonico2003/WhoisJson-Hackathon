@@ -16,8 +16,4 @@
 - `main` integrada con `modelo_final` (sin conflictos) y publicada.
 - EDA orientado a modelado: [analisis/EDA.md](analisis/EDA.md).
 
-## Siguiente
-1. Ventana t−3…t+3 en ambas familias (D-005).
-2. Pesos de mezcla por variable y hora con predicciones fuera de muestra.
-3. Adaptación a la estación para RH/T.
-4. Capacidad espacial para U/V.
+El [estado de los avances del modelo](../avances%20modelo/seguimiento/ESTADO.md) recoge los resultados y pendientes de los experimentos recientes.

@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="938" viewBox="0 0 1440 938" role="img" aria-labelledby="title desc">
+<title id="title">Arquitectura del ensamble de dos CNN y PCA48</title>
+<desc id="desc">Tres ramas independientes predicen mapas de humedad, temperatura y viento. Se combinan con pesos iguales. La compacta y ridge corrigen la climatología WRF más la anomalía de GFS. La CNN oficial corrige la climatología WRF.</desc>
+<style>text{font-family:'Segoe UI',Arial,sans-serif;fill:#162e40}.title{font-size:40px;font-weight:700}.sub{font-size:21px}.label{font-size:17px;font-weight:700;letter-spacing:.7px}.branch{font-size:28px;font-weight:700}.body{font-size:19px}.small{font-size:17px}.white{fill:white}.muted{fill:#466073}</style>
+<defs><marker id="end" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#456174"/></marker></defs>
+<rect width="1440" height="938" fill="#f4f7fa"/>
+<text x="44" y="68" class="title">Dos CNN y PCA48 para la Cordillera Blanca</text>
+<text x="46" y="108" class="sub muted">Ensamble de semilla 0  •  Del pronóstico regional GFS al mapa local en la grilla WRF</text>
+<rect x="44" y="140" width="1352" height="84" rx="14" fill="#dce8f1" stroke="none"/>
+<text x="68" y="173" class="label">ENTRADA METEOROLÓGICA</text>
+<text x="68" y="204" class="sub">GFS · 17 × 13 celdas (~27 km) · humedad relativa, temperatura y viento en dos direcciones (U, V)</text>
+<path d="M720 224 V245 M259 245 H1181" fill="none" stroke="#456174" stroke-width="2.5"/>
+<path d="M259 245 V268" fill="none" stroke="#456174" stroke-width="2.5" marker-end="url(#end)"/>
+<path d="M720 245 V268" fill="none" stroke="#456174" stroke-width="2.5" marker-end="url(#end)"/>
+<path d="M1181 245 V268" fill="none" stroke="#456174" stroke-width="2.5" marker-end="url(#end)"/>
+<rect x="44" y="276" width="430" height="444" rx="14" fill="white" stroke="#c3cfd8"/>
+<rect x="44" y="276" width="430" height="82" rx="14" fill="#146354" stroke="none"/>
+<text x="62" y="312" class="branch white">CNN compacta</text>
+<text x="62" y="342" class="small white">54 132 parámetros · ancho de 32 canales</text>
+<text x="62" y="387" class="body">3 horas de GFS + hora UTC cíclica</text>
+<text x="62" y="412" class="body">14 canales de entrada en 17 × 13</text>
+<path d="M62 435 h394" fill="none" stroke="#456174" stroke-width="2.5"/>
+<text x="62" y="461" class="body">2 convoluciones 3 × 3 + GELU</text>
+<text x="62" y="486" class="body">Remapeo bilineal a 70 × 35</text>
+<text x="62" y="511" class="body">Altitud + 8 mapas aprendidos</text>
+<path d="M62 533 h394" fill="none" stroke="#456174" stroke-width="2.5"/>
+<text x="62" y="560" class="body">Decodificador de 41 → 32 → 32 → 4</text>
+<text x="62" y="585" class="body">Corrección para cada celda y variable</text>
+<path d="M62 614 h394" fill="none" stroke="#456174" stroke-width="2.5"/>
+<text x="62" y="643" class="label">MAPA DE LA RAMA</text>
+<text x="62" y="671" class="body">Climatología WRF + anomalía GFS</text>
+<text x="62" y="696" class="body">remapeada + corrección de la CNN</text>
+<path d="M259 720 V750" fill="none" stroke="#456174" stroke-width="2.5"/>
+<rect x="505" y="276" width="430" height="444" rx="14" fill="white" stroke="#c3cfd8"/>
+<rect x="505" y="276" width="430" height="82" rx="14" fill="#31568c" stroke="none"/>
+<text x="523" y="312" class="branch white">CNN oficial adaptada</text>
+<text x="523" y="342" class="small white">143 956 parámetros · ancho de 64 canales</text>
+<text x="523" y="387" class="body">3 horas de GFS + hora UTC cíclica</text>
+<text x="523" y="412" class="body">14 canales de entrada en 17 × 13</text>
+<path d="M523 435 h394" fill="none" stroke="#456174" stroke-width="2.5"/>
+<text x="523" y="461" class="body">2 convoluciones 3 × 3 + GELU</text>
+<text x="523" y="486" class="body">Remapeo bilineal a 70 × 35</text>
+<text x="523" y="511" class="body">Altitud + 8 mapas aprendidos</text>
+<path d="M523 533 h394" fill="none" stroke="#456174" stroke-width="2.5"/>
+<text x="523" y="560" class="body">Decodificador de 73 → 64 → 64 → 4</text>
+<text x="523" y="585" class="body">Corrección para cada celda y variable</text>
+<path d="M523 614 h394" fill="none" stroke="#456174" stroke-width="2.5"/>
+<text x="523" y="643" class="label">MAPA DE LA RAMA</text>
+<text x="523" y="671" class="body">Climatología WRF</text>
+<text x="523" y="696" class="body"> + corrección de la CNN</text>
+<path d="M720 720 V750" fill="none" stroke="#456174" stroke-width="2.5"/>
+<rect x="966" y="276" width="430" height="444" rx="14" fill="white" stroke="#c3cfd8"/>
+<rect x="966" y="276" width="430" height="82" rx="14" fill="#804916" stroke="none"/>
+<text x="984" y="312" class="branch white">PCA48 + ridge</text>
+<text x="984" y="342" class="small white">Regresión lineal regularizada</text>
+<text x="984" y="387" class="body">GFS de la hora actual</text>
+<text x="984" y="412" class="body">Anomalía respecto a esa hora</text>
+<path d="M984 435 h394" fill="none" stroke="#456174" stroke-width="2.5"/>
+<text x="984" y="461" class="body">Normalización de la anomalía</text>
+<text x="984" y="486" class="body">Proyección en 48 patrones espaciales</text>
+<text x="984" y="511" class="body">aprendidos en el entrenamiento</text>
+<path d="M984 533 h394" fill="none" stroke="#456174" stroke-width="2.5"/>
+<text x="984" y="560" class="body">Regresión con los 48 coeficientes</text>
+<text x="984" y="585" class="body">Corrección para cada celda y variable</text>
+<path d="M984 614 h394" fill="none" stroke="#456174" stroke-width="2.5"/>
+<text x="984" y="643" class="label">MAPA DE LA RAMA</text>
+<text x="984" y="671" class="body">Climatología WRF + anomalía GFS</text>
+<text x="984" y="696" class="body">remapeada + corrección de ridge</text>
+<path d="M1181 720 V750" fill="none" stroke="#456174" stroke-width="2.5"/>
+<path d="M259 750 H1181" fill="none" stroke="#456174" stroke-width="2.5"/>
+<path d="M720 750 V777" fill="none" stroke="#456174" stroke-width="2.5" marker-end="url(#end)"/>
+<rect x="44" y="785" width="1352" height="99" rx="14" fill="#17384b" stroke="none"/>
+<text x="70" y="824" class="branch white">Promedio por celda y variable  =  (compacta + oficial + ridge) / 3</text>
+<text x="70" y="861" class="sub white">Salida · 70 × 35 celdas (~3 km) · cuatro mapas: RH (%), T (K), U (m/s) y V (m/s)</text>
+<text x="46" y="918" class="small muted">Climatología = promedio histórico por celda y hora UTC.    Anomalía GFS = valor actual menos su climatología.</text>
+</svg>

@@ -1,0 +1,14 @@
+Dispositivo: cuda | QUICK=False
+Carpeta modelos: C:\claudeskills\WhoisJson-Hackathon\runs\validacion_ruido_hiroshi\hiroshi_C\models
+Corte 2024061600: ajuste 2599 horas (2024021800 -> 2024061523), bloque 336 horas
+Train: X=(2599, 17, 13, 4), Y=(2599, 70, 35, 4) (2024021800 -> 2024061523)
+Test : X=(336, 17, 13, 4) (2024061600 -> 2024063023)
+DEM  : (70, 35) [115 m .. 5782 m]
+Traceback (most recent call last):
+  File "C:\claudeskills\WhoisJson-Hackathon\runs\validacion_ruido_hiroshi\hiroshi.py", line 42, in <module>
+    assert context["ttr"].max() < cutoff <= context["tte"].min()
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\claudeskills\WhoisJson-Hackathon\.venv\Lib\site-packages\numpy\_core\_methods.py", line 41, in _amax
+    return umr_maximum(a, axis, None, out, keepdims, initial, where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+numpy._core._exceptions._UFuncNoLoopError: ufunc 'maximum' did not contain a loop with signature matching types (dtype('<U10'), dtype('<U10')) -> None

@@ -1,0 +1,42 @@
+[
+  {
+    "archivo": "ridge_th.pt",
+    "peso": 0.25
+  },
+  {
+    "archivo": "gcnn192_raw_semilla0.pt",
+    "peso": 0.08333333333333333
+  },
+  {
+    "archivo": "gcnn192_raw_semilla17.pt",
+    "peso": 0.08333333333333333
+  },
+  {
+    "archivo": "gcnn192_raw_semilla42.pt",
+    "peso": 0.08333333333333333
+  },
+  {
+    "archivo": "gcnn192_w7_n15_ema_semilla0.pt",
+    "peso": 0.08333333333333333
+  },
+  {
+    "archivo": "gcnn192_w7_n15_ema_semilla17.pt",
+    "peso": 0.08333333333333333
+  },
+  {
+    "archivo": "gcnn192_w7_n15_ema_semilla42.pt",
+    "peso": 0.08333333333333333
+  },
+  {
+    "archivo": "cnn192_w7_n10_raw_semilla0.pt",
+    "peso": 0.08333333333333333
+  },
+  {
+    "archivo": "cnn192_w7_n10_raw_semilla17.pt",
+    "peso": 0.08333333333333333
+  },
+  {
+    "archivo": "cnn192_w7_n10_raw_semilla42.pt",
+    "peso": 0.08333333333333333
+  }
+]

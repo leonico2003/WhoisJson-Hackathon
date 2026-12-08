@@ -1,0 +1,18 @@
+{
+  "entradas": [
+    "C:\\claudeskills\\WhoisJson-Hackathon\\runs\\blend\\hiroshi_exp21_22c.zip",
+    "C:\\claudeskills\\WhoisJson-Hackathon\\runs\\validacion_ruido_hiroshi\\final_joaquin_ruido\\submission.zip"
+  ],
+  "pesos": [
+    0.5,
+    0.5
+  ],
+  "diferencias": {
+    "0-1": {
+      "RH": 3.1771,
+      "T": 0.3331,
+      "U": 0.5183,
+      "V": 0.4699
+    }
+  }
+}

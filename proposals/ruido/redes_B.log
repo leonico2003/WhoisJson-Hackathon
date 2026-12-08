@@ -1,0 +1,24 @@
+B gcnn192_w7 ema semilla 0
+score individual 0.461186
+B gcnn192_w7 ema semilla 17
+score individual 0.460243
+B gcnn192_w7 ema semilla 42
+score individual 0.462771
+B gcnn192_w7_n15 ema semilla 0
+score individual 0.468912
+B gcnn192_w7_n15 ema semilla 17
+score individual 0.471306
+B gcnn192_w7_n15 ema semilla 42
+score individual 0.469251
+B cnn192_w7 raw semilla 0
+score individual 0.444239
+B cnn192_w7 raw semilla 17
+score individual 0.442132
+B cnn192_w7 raw semilla 42
+score individual 0.444867
+B cnn192_w7_n10 raw semilla 0
+score individual 0.445925
+B cnn192_w7_n10 raw semilla 17
+score individual 0.435905
+B cnn192_w7_n10 raw semilla 42
+score individual 0.453455

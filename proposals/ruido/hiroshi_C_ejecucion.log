@@ -1,0 +1,87 @@
+Dispositivo: cuda | QUICK=False
+Carpeta modelos: C:\claudeskills\WhoisJson-Hackathon\runs\validacion_ruido_hiroshi\hiroshi_C\models
+Corte 2024061600: ajuste 2599 horas (2024021800 -> 2024061523), bloque 336 horas
+Train: X=(2599, 17, 13, 4), Y=(2599, 70, 35, 4) (2024021800 -> 2024061523)
+Test : X=(336, 17, 13, 4) (2024061600 -> 2024063023)
+DEM  : (70, 35) [115 m .. 5782 m]
+RMSE climatología 100% train: {'RH': np.float32(15.9847), 'T': np.float32(1.3739), 'U': np.float32(2.1557), 'V': np.float32(1.6441)}
+=== Entrenando resunet_thermo ===
+  [resunet_thermo s0] ép=26 (50.3s) -> resunet_thermo_s0.pt (0.77 MB)
+  [resunet_thermo s1] ép=26 (43.0s) -> resunet_thermo_s1.pt (0.77 MB)
+  [resunet_thermo s2] ép=26 (42.3s) -> resunet_thermo_s2.pt (0.77 MB)
+=== Entrenando resunet_wind ===
+  [resunet_wind s0] ép=20 (41.6s) -> resunet_wind_s0.pt (0.80 MB)
+  [resunet_wind s1] ép=20 (39.6s) -> resunet_wind_s1.pt (0.80 MB)
+  [resunet_wind s2] ép=20 (40.4s) -> resunet_wind_s2.pt (0.80 MB)
+=== Entrenando cbam_thermo ===
+  [cbam_thermo s0] ép=26 (74.8s) -> cbam_thermo_s0.pt (0.81 MB)
+  [cbam_thermo s1] ép=26 (94.0s) -> cbam_thermo_s1.pt (0.81 MB)
+  [cbam_thermo s2] ép=26 (81.4s) -> cbam_thermo_s2.pt (0.81 MB)
+=== Entrenando cbam_wind ===
+  [cbam_wind s0] ép=22 (80.9s) -> cbam_wind_s0.pt (0.84 MB)
+  [cbam_wind s1] ép=22 (75.5s) -> cbam_wind_s1.pt (0.84 MB)
+  [cbam_wind s2] ép=22 (88.5s) -> cbam_wind_s2.pt (0.84 MB)
+=== Entrenando fno_thermo ===
+  [fno_thermo s0] ép=20 (69.3s) -> fno_thermo_s0.pt (1.02 MB)
+  [fno_thermo s1] ép=20 (71.3s) -> fno_thermo_s1.pt (1.02 MB)
+  [fno_thermo s2] ép=20 (55.7s) -> fno_thermo_s2.pt (1.02 MB)
+=== Entrenando convgru_thermo ===
+Dispositivo: cuda | QUICK=False
+Carpeta modelos: C:\claudeskills\WhoisJson-Hackathon\runs\validacion_ruido_hiroshi\hiroshi_C\reintentos\20261207-151037-004981\models
+Corte 2024061600: ajuste 2599 horas (2024021800 -> 2024061523), bloque 336 horas
+Train: X=(2599, 17, 13, 4), Y=(2599, 70, 35, 4) (2024021800 -> 2024061523)
+Test : X=(336, 17, 13, 4) (2024061600 -> 2024063023)
+DEM  : (70, 35) [115 m .. 5782 m]
+RMSE climatología 100% train: {'RH': np.float32(15.9847), 'T': np.float32(1.3739), 'U': np.float32(2.1557), 'V': np.float32(1.6441)}
+=== Entrenando resunet_thermo ===
+Recuperadas 3 semillas de resunet_thermo
+  [resunet_thermo s0] ép=26 (0.6s) -> resunet_thermo_s0.pt (0.77 MB)
+  [resunet_thermo s1] ép=26 (0.1s) -> resunet_thermo_s1.pt (0.77 MB)
+  [resunet_thermo s2] ép=26 (0.1s) -> resunet_thermo_s2.pt (0.77 MB)
+=== Entrenando resunet_wind ===
+Recuperadas 3 semillas de resunet_wind
+  [resunet_wind s0] ép=20 (0.1s) -> resunet_wind_s0.pt (0.80 MB)
+  [resunet_wind s1] ép=20 (0.1s) -> resunet_wind_s1.pt (0.80 MB)
+  [resunet_wind s2] ép=20 (0.1s) -> resunet_wind_s2.pt (0.80 MB)
+=== Entrenando cbam_thermo ===
+Recuperadas 3 semillas de cbam_thermo
+  [cbam_thermo s0] ép=26 (0.2s) -> cbam_thermo_s0.pt (0.81 MB)
+  [cbam_thermo s1] ép=26 (0.1s) -> cbam_thermo_s1.pt (0.81 MB)
+  [cbam_thermo s2] ép=26 (0.1s) -> cbam_thermo_s2.pt (0.81 MB)
+=== Entrenando cbam_wind ===
+Recuperadas 3 semillas de cbam_wind
+  [cbam_wind s0] ép=22 (0.1s) -> cbam_wind_s0.pt (0.84 MB)
+  [cbam_wind s1] ép=22 (0.1s) -> cbam_wind_s1.pt (0.84 MB)
+  [cbam_wind s2] ép=22 (0.1s) -> cbam_wind_s2.pt (0.84 MB)
+=== Entrenando fno_thermo ===
+Recuperadas 3 semillas de fno_thermo
+  [fno_thermo s0] ép=20 (0.3s) -> fno_thermo_s0.pt (1.02 MB)
+  [fno_thermo s1] ép=20 (0.1s) -> fno_thermo_s1.pt (1.02 MB)
+  [fno_thermo s2] ép=20 (0.1s) -> fno_thermo_s2.pt (1.02 MB)
+=== Entrenando convgru_thermo ===
+  [convgru_thermo s0] ép=26 (55.3s) -> convgru_thermo_s0.pt (0.78 MB)
+  [convgru_thermo s1] ép=26 (90.7s) -> convgru_thermo_s1.pt (0.78 MB)
+  [convgru_thermo s2] ép=26 (74.8s) -> convgru_thermo_s2.pt (0.78 MB)
+=== Entrenando convgru_wind ===
+  [convgru_wind s0] ép=18 (50.7s) -> convgru_wind_s0.pt (0.79 MB)
+  [convgru_wind s1] ép=18 (56.0s) -> convgru_wind_s1.pt (0.79 MB)
+  [convgru_wind s2] ép=18 (59.3s) -> convgru_wind_s2.pt (0.79 MB)
+=== Entrenando convgru_rec_wind ===
+  [convgru_rec_wind s0] ép=18 (51.0s) -> convgru_rec_wind_s0.pt (0.79 MB)
+  [convgru_rec_wind s1] ép=18 (52.6s) -> convgru_rec_wind_s1.pt (0.79 MB)
+  [convgru_rec_wind s2] ép=18 (57.1s) -> convgru_rec_wind_s2.pt (0.79 MB)
+=== Entrenando convgru_hl25_wind ===
+  [convgru_hl25_wind s0] ép=18 (58.7s) -> convgru_hl25_wind_s0.pt (0.79 MB)
+  [convgru_hl25_wind s1] ép=18 (56.4s) -> convgru_hl25_wind_s1.pt (0.79 MB)
+  [convgru_hl25_wind s2] ép=18 (60.5s) -> convgru_hl25_wind_s2.pt (0.79 MB)
+=== Entrenando joint4_fno ===
+  [joint4_fno s0] ép=14 (80.1s) -> joint4_fno_s0.pt (7.50 MB)
+  [joint4_fno s1] ép=14 (85.0s) -> joint4_fno_s1.pt (7.50 MB)
+  [joint4_fno s2] ép=14 (85.1s) -> joint4_fno_s2.pt (7.50 MB)
+=== Entrenando joint4_convgru ===
+  [joint4_convgru s0] ép=16 (67.9s) -> joint4_convgru_s0.pt (1.17 MB)
+  [joint4_convgru s1] ép=16 (64.8s) -> joint4_convgru_s1.pt (1.17 MB)
+  [joint4_convgru s2] ép=16 (62.7s) -> joint4_convgru_s2.pt (1.17 MB)
+=== Entrenando árboles LightGBM + OOF para Stack [U,V] y pix_bias_mj ===
+Entrenamiento completo finalizado en 24.1 min
+CORTE COMPLETADO (336, 70, 35, 4)

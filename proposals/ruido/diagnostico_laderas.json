@@ -1,0 +1,58 @@
+[
+  {
+    "calibracion": "A",
+    "evaluacion": "B",
+    "horas": 120,
+    "metricas": {
+      "base": {
+        "RMSE_U_V": [
+          1.5731012147292887,
+          1.409481662315502
+        ],
+        "delta_score_cuatro_variables": 0.0
+      },
+      "hora": {
+        "RMSE_U_V": [
+          1.5768374884161838,
+          1.4136875110289713
+        ],
+        "delta_score_cuatro_variables": -0.0008525157208220243
+      },
+      "hora_y_ladera": {
+        "RMSE_U_V": [
+          1.5775618764367196,
+          1.4143476106231343
+        ],
+        "delta_score_cuatro_variables": -0.000999199854813977
+      }
+    }
+  },
+  {
+    "calibracion": "B",
+    "evaluacion": "C",
+    "horas": 112,
+    "metricas": {
+      "base": {
+        "RMSE_U_V": [
+          1.5626872717390092,
+          1.497674956894694
+        ],
+        "delta_score_cuatro_variables": 0.0
+      },
+      "hora": {
+        "RMSE_U_V": [
+          1.5645380486847238,
+          1.500844468648681
+        ],
+        "delta_score_cuatro_variables": -0.0005523659143481896
+      },
+      "hora_y_ladera": {
+        "RMSE_U_V": [
+          1.5649303341551632,
+          1.500997994153242
+        ],
+        "delta_score_cuatro_variables": -0.0006073779154005426
+      }
+    }
+  }
+]

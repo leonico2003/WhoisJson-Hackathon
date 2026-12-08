@@ -1,0 +1,14 @@
+{
+  "pesos": {
+    "ridge_th__base": 0.25,
+    "gcnn192__raw": 0.25,
+    "gcnn192_w7_n15__ema": 0.25,
+    "cnn192_w7_n10__raw": 0.25
+  },
+  "semillas": [
+    0,
+    17,
+    42
+  ],
+  "precision_completa": true
+}
